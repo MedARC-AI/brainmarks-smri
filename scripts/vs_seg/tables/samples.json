@@ -1,0 +1,27 @@
+{
+  "participant_id": {
+    "Description": "Person identifier (as in the source, normalized where noted)."
+  },
+  "session_id": {
+    "Description": "Scan session identifier within the participant."
+  },
+  "age": {
+    "Description": "Age at scan.",
+    "Units": "years"
+  },
+  "sex": {
+    "Description": "Sex.",
+    "Levels": {
+      "M": "male",
+      "F": "female"
+    }
+  },
+  "site": {
+    "Description": "Single center (Queen Square Radiosurgery Centre, London), so n/a."
+  },
+  "vs_tumor_volume": {
+    "Description": "Volume of the vestibular schwannoma mask (the RTSTRUCT's TV contours).",
+    "Units": "ml",
+    "Source": "T1 RTSTRUCT"
+  }
+}
