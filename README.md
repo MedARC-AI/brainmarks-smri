@@ -55,6 +55,14 @@ def my_model() -> MyModel:  # name, embed_dim, patch_size
 
 A model outside this package registers itself the same way. Pass its module in `imports`, e.g. `python -m brainmarks_smri my_model ixi_age --overrides 'imports=[my_package.model]' model_kwargs.checkpoint=ckpt.pth`.
 
+## Labless
+
+Brainmarks-sMRI powers the [nanobrain-smri](https://labless.dev/nano-projects/nanobrain-smri) leaderboard on [Labless](https://labless.dev) (code in [MedARC-AI/nanobrain](https://github.com/MedARC-AI/nanobrain)), a live collaborative benchmark for training structural brain MRI foundation models on `FOMO300K` within 1 hour on a single H100 GPU, scored on the 11 hosted `open` tasks alongside frozen baseline models.
+
+<a href="https://labless.dev/nano-projects/nanobrain-smri">
+  <img src="https://api.labless.dev/api/nano-projects/nanobrain-smri/plot.svg" alt="nanobrain-smri leaderboard on Labless">
+</a>
+
 ## License
 
 The code is MIT licensed. Each dataset keeps its original license. Several are for non-commercial use only. Please cite the sources listed in each dataset's README.
