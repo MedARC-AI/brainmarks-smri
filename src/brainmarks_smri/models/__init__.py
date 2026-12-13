@@ -12,6 +12,7 @@ from brainmarks_smri.models.base import (
 # Each model needs its own extra. Importing its module registers it; skip the ones not installed.
 for _module in (
     "amaes",
+    "big_fomo",
     "brainiac",
     "braindino",
     "handcrafted",
