@@ -348,6 +348,23 @@ def atlas_lesion(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def vs_seg_tumor(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("vs_seg", modality="T1c", mask_target="mask_tumor", label_values=[1])
+    keep = dataset.samples["mask_tumor_path"].notna()
+    ids, folds = fold_ids(dataset.samples, keep, subset, None)
+    return Task(
+        name="vs_seg_tumor",
+        type="segmentation",
+        subset=subset,
+        dataset=dataset,
+        target="mask_tumor",
+        ids=ids,
+        folds=folds,
+        label_values=[1],
+    )
+
+
+@register_task
 def oasis1_dementia(subset: Subset = "dev") -> Task:
     dataset = create_dataset("oasis1", modality="T1w")
     samples = dataset.samples

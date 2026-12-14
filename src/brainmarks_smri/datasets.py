@@ -14,6 +14,7 @@ import pandas as pd
 import platformdirs
 import torch.utils.data
 from isal import igzip as gzip
+from scipy import ndimage
 
 from brainmarks_smri.models.base import ImageInput
 
@@ -37,6 +38,8 @@ class BrainDataset(torch.utils.data.Dataset):
         mask_target: a mask key, e.g. "mask_tumor", added to the targets as a bool tensor with the
             brain mask and the image affine.
         label_values: the mask labels that count as the target region; by default, any nonzero.
+        brain_mask_margin: widen the brain mask by this many mm, within the head (the image's
+            nonzero voxels, holes filled), for targets at the brain's edge.
     """
 
     def __init__(
@@ -49,6 +52,7 @@ class BrainDataset(torch.utils.data.Dataset):
         transform: Callable[[ImageInput], Any] | None = None,
         mask_target: str | None = None,
         label_values: list[int] | None = None,
+        brain_mask_margin: float = 0.0,
     ):
         self.name = name
         if root is None:
@@ -68,6 +72,7 @@ class BrainDataset(torch.utils.data.Dataset):
         self.transform = transform
         self.mask_target = mask_target
         self.label_values = label_values
+        self.brain_mask_margin = brain_mask_margin
         self.samples = self.load_samples(modality, derivatives_modality, desc_pattern)
         shards = pd.read_csv(self.root / "tables" / "shards.tsv", sep="\t")
         self.shard_of_path = dict(zip(shards["path"], shards["shard"]))
@@ -84,6 +89,8 @@ class BrainDataset(torch.utils.data.Dataset):
             if image.ndim == 4 and image.shape[3] == 1:
                 image = nib.funcs.squeeze_image(image)
             brain_mask = _load_nifti(shard.read(row["brain_mask_path"]))
+            if self.brain_mask_margin:
+                brain_mask = _widen_mask(brain_mask, image, self.brain_mask_margin)
             image_input: ImageInput = {
                 "image": image,
                 "brain_mask": brain_mask,
@@ -155,6 +162,17 @@ class BrainDataset(torch.utils.data.Dataset):
 
 def _load_nifti(buf: bytes) -> nib.Nifti1Image:
     return nib.Nifti1Image.from_bytes(gzip.decompress(buf))
+
+
+def _widen_mask(
+    brain_mask: nib.Nifti1Image, image: nib.Nifti1Image, margin: float
+) -> nib.Nifti1Image:
+    """The voxels within `margin` mm of the brain mask, cut to the image's filled nonzero voxels. Only for VS since they grow in internal auditory canal, right at the edge of the brain and the standard synthstrip mask would cut 'em off."""
+    brain = np.asanyarray(brain_mask.dataobj) > 0
+    head = ndimage.binary_fill_holes(np.asanyarray(image.dataobj) != 0)
+    zooms = brain_mask.header.get_zooms()[:3]
+    widened = (ndimage.distance_transform_edt(~brain, sampling=zooms) <= margin) & head
+    return nib.Nifti1Image(widened.astype(np.uint8), brain_mask.affine)
 
 
 DATASETS: dict[str, Callable[..., BrainDataset]] = {}
@@ -277,3 +295,11 @@ def upenn_gbm(modality: str = "FLAIR", **kwargs) -> BrainDataset:
     T1c, T2w, FLAIR (not the `unstripped` or `old` copies), so every sequence uses the session's
     T1w derivatives."""
     return BrainDataset("upenn_gbm", modality, derivatives_modality="T1w", **kwargs)
+
+
+@register_dataset
+def vs_seg(modality: str = "T1c", **kwargs) -> BrainDataset:
+    """Vestibular-Schwannoma-SEG: vestibular schwannoma segmentation, contrast T1. The tumor reaches
+    up to 9.4 mm outside SynthStrip's brain mask (ear canal, cistern), so the mask is widened by
+    10 mm."""
+    return BrainDataset("vs_seg", modality, brain_mask_margin=10.0, **kwargs)
