@@ -283,3 +283,9 @@ def upenn_gbm(modality: str = "FLAIR", **kwargs) -> BrainDataset:
     T1c, T2w, FLAIR (not the `unstripped` or `old` copies), so every sequence uses the session's
     T1w derivatives."""
     return BrainDataset("upenn_gbm", modality, derivatives_modality="T1w", **kwargs)
+
+
+@register_dataset
+def vs_seg(modality: str = "T1c", **kwargs) -> BrainDataset:
+    """VS-SEG (TCIA Vestibular-Schwannoma-SEG): vestibular schwannoma segmentation, contrast T1."""
+    return BrainDataset("vs_seg", modality, **kwargs)

@@ -167,6 +167,8 @@ def main() -> None:
 
     logger.info("%s: %d images, %d jobs", name, len(image_rows), args.jobs)
 
+    # ANTs registration is bit-reproducible only on one thread.
+    os.environ["ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"] = "1"
     results = []
     failures = []
     with ProcessPoolExecutor(args.jobs) as pool:
