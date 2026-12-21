@@ -46,8 +46,6 @@ class Task:
     classes: list[str | bool] | None = None
     # Segmentation: the mask label values that make up the target region.
     label_values: list[int] | None = None
-    # Segmentation: also score lesion-wise (connected components), for small, many lesions.
-    lesion_metrics: bool = False
 
 
 TASKS: dict[str, Callable[..., Task]] = {}
@@ -351,9 +349,7 @@ def atlas_lesion(subset: Subset = "dev") -> Task:
 
 @register_task
 def ms3seg_lesion(subset: Subset = "dev") -> Task:
-    """Multiple sclerosis white matter lesions on FLAIR (2D axial, ~7 mm slices). The masks are
-    floats at 0 and ~255 (254.99999994), so any nonzero voxel is lesion. Many small lesions per
-    scan (median ~30), so also scored lesion-wise."""
+    """Multiple sclerosis white matter lesions on 2D axial FLAIR (~6 mm slices, ~7 mm apart)."""
     dataset = create_dataset("ms3seg", modality="FLAIR", mask_target="mask_lesion")
     keep = dataset.samples["mask_lesion_path"].notna()
     ids, folds = fold_ids(dataset.samples, keep, subset, None)
@@ -365,7 +361,6 @@ def ms3seg_lesion(subset: Subset = "dev") -> Task:
         target="mask_lesion",
         ids=ids,
         folds=folds,
-        lesion_metrics=True,
     )
 
 

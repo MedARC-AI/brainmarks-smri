@@ -61,7 +61,11 @@ def score_ap_log_lift(result: dict) -> tuple[float, np.ndarray]:
 
 SCORE_BY_TYPE = {"classification": score_auroc, "regression": score_r2, "segmentation": score_dice}
 # Tiny structures: Dice is too noisy, raw AP too small to count in the mean.
-SCORE_BY_TASK = {"fomo26_task4_nerve": score_ap_log_lift, "fomo26_task4_vessel": score_ap_log_lift}
+SCORE_BY_TASK = {
+    "fomo26_task4_nerve": score_ap_log_lift,
+    "fomo26_task4_vessel": score_ap_log_lift,
+    "ms3seg_lesion": score_ap_log_lift,
+}
 
 
 def aggregate_scores(results: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:

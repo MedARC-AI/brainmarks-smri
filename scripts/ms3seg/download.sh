@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download MS3SEG (figshare 10.6084/m9.figshare.30393475, version 6) into datasets/ms3seg/.
-# See README.md. Needs 7-Zip (`7zz`) for the RAR archives.
+# See README.md. Needs 7-Zip (`7z`) with RAR support.
 set -euo pipefail
 source "$(dirname "$0")/../lib.sh"
 
@@ -15,7 +15,7 @@ FILES=(
     "65733546 MS_100_patient_masks.rar fb0b4ab3980851db957f9ca8ab350bef"
 )
 
-command -v 7zz > /dev/null || die "7zz (7-Zip) not found: install it to extract the RAR archives"
+command -v 7z > /dev/null || die "7z (7-Zip with RAR support) not found"
 check_budget $((6 * 10**9))
 if [[ ! -d "$OUT/source" ]]; then
     mkdir -p "$OUT/archives"
@@ -29,9 +29,9 @@ if [[ ! -d "$OUT/source" ]]; then
     done
     rm -rf "$OUT/.tmp-source"
     # Only what the task uses: the axial FLAIR with its sidecar and the MS lesion (abWMH) mask.
-    7zz x -bd -y "$OUT/archives/MS_100_patient_nifti.part1.rar" -o"$OUT/.tmp-source" \
+    7z x -bd -y "$OUT/archives/MS_100_patient_nifti.part1.rar" -o"$OUT/.tmp-source" \
         -ir!'*_FLAIR.nii.gz' -ir!'*_FLAIR.json' > /dev/null
-    7zz x -bd -y "$OUT/archives/MS_100_patient_masks.rar" -o"$OUT/.tmp-source" \
+    7z x -bd -y "$OUT/archives/MS_100_patient_masks.rar" -o"$OUT/.tmp-source" \
         -ir!'*_abWMH_Mask.nii.gz' > /dev/null
     mv "$OUT/.tmp-source" "$OUT/source"
     rm -r "$OUT/archives"

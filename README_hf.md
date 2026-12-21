@@ -32,6 +32,7 @@ configs:
   - {config_name: brats2021, data_files: brats2021/tables/samples.tsv}
   - {config_name: cnp, data_files: cnp/tables/samples.tsv}
   - {config_name: ixi, data_files: ixi/tables/samples.tsv}
+  - {config_name: ms3seg, data_files: ms3seg/tables/samples.tsv}
   - {config_name: openbhb, data_files: openbhb/tables/samples.tsv}
   - {config_name: soop, data_files: soop/tables/samples.tsv}
   - {config_name: ucsf_pdgm, data_files: ucsf_pdgm/tables/samples.tsv}
