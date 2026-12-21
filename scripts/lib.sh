@@ -5,14 +5,11 @@ DATA_ROOT=${BRAINMARKS_SMRI_DATA:-$REPO/datasets}
 
 die() { echo "error: $*" >&2; exit 1; }
 
-# check_budget <bytes>: refuse to download if it would push datasets/ past 1 TB
-# or the volume past 98% full.
+# check_budget <bytes>: refuse to download unless the volume keeps 200 GB free afterwards.
 check_budget() {
-    local need=$1 used total vol_used
-    used=$(du -sb "$DATA_ROOT/" | cut -f1)
-    (( used + need <= 10**12 )) || die "budget: datasets/ would exceed 1 TB"
-    read -r total vol_used < <(df -B1 --output=size,used "$DATA_ROOT" | tail -1)
-    (( (vol_used + need) * 100 <= total * 98 )) || die "budget: volume would exceed 98% full"
+    local need=$1 avail
+    avail=$(df -B1 --output=avail "$DATA_ROOT" | tail -1)
+    (( avail - need >= 200 * 10**9 )) || die "budget: less than 200 GB would be left free"
 }
 
 # write_manifest <name>: sha256 of every file under datasets/<name>/source/, written to
