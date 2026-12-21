@@ -184,9 +184,15 @@ def adhd_diagnosis(subset: Subset = "dev") -> Task:
 def srpbs_schz(subset: Subset = "dev") -> Task:
     dataset = create_dataset("srpbs", modality="T1w")
     samples = dataset.samples
-    # Only the 4 sites that recruited schizophrenia patients, so site doesn't predict the label.
-    patient_sites = samples.loc[samples["diagnosis"] == "SCHZ", "site"].unique()
-    keep = samples["diagnosis"].isin(["CONTROL", "SCHZ"]) & samples["site"].isin(patient_sites)
+    # The share of patients differs by site (16-38%), so keep equal numbers of SCHZ and CONTROL
+    # per site and subset, chosen at random. Each site has one image grid.
+    labeled = samples[samples["diagnosis"].isin(["CONTROL", "SCHZ"])]
+    keep = pd.Series(False, index=samples.index)
+    for _, stratum in labeled.groupby(["site", "split"]):
+        class_counts = stratum["diagnosis"].value_counts()
+        n_per_class = 0 if len(class_counts) < 2 else class_counts.min()
+        for _, rows in stratum.groupby("diagnosis"):
+            keep[rows.sample(n_per_class, random_state=SEED).index] = True
     ids, folds = fold_ids(samples, keep, subset, "diagnosis")
     return Task(
         name="srpbs_schz",
