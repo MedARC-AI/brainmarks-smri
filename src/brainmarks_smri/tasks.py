@@ -382,6 +382,24 @@ def vs_seg_tumor(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def wmh2017_wmh(subset: Subset = "dev") -> Task:
+    """White matter hyperintensities on FLAIR; label 2 (other pathology) counts as background."""
+    dataset = create_dataset("wmh2017", modality="FLAIR", mask_target="mask_wmh", label_values=[1])
+    keep = dataset.samples["mask_wmh_path"].notna() & (dataset.samples["wmh_volume"] > 0)
+    ids, folds = fold_ids(dataset.samples, keep, subset, None)
+    return Task(
+        name="wmh2017_wmh",
+        type="segmentation",
+        subset=subset,
+        dataset=dataset,
+        target="mask_wmh",
+        ids=ids,
+        folds=folds,
+        label_values=[1],
+    )
+
+
+@register_task
 def oasis1_dementia(subset: Subset = "dev") -> Task:
     dataset = create_dataset("oasis1", modality="T1w")
     samples = dataset.samples

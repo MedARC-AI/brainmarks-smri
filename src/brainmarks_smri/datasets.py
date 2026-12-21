@@ -289,3 +289,9 @@ def upenn_gbm(modality: str = "FLAIR", **kwargs) -> BrainDataset:
 def vs_seg(modality: str = "T1c", **kwargs) -> BrainDataset:
     """VS-SEG (TCIA Vestibular-Schwannoma-SEG): vestibular schwannoma segmentation, contrast T1."""
     return BrainDataset("vs_seg", modality, **kwargs)
+
+
+@register_dataset
+def wmh2017(modality: str = "FLAIR", **kwargs) -> BrainDataset:
+    """WMH 2017: white matter hyperintensity segmentation, FLAIR (three sites, five scanners)."""
+    return BrainDataset("wmh2017", modality, **kwargs)
