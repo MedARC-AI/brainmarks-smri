@@ -16,12 +16,12 @@ size_categories:
 extra_gated_prompt: >-
   This collection redistributes public datasets, each under its own license.
   Evaluation: CC0 (CNP, SOOP); CC BY 4.0 + the TCIA Data Usage Policy (UCSF-PDGM,
-  UPENN-GBM, BraTS 2021, Vestibular-Schwannoma-SEG); CC BY 4.0 (MS3SEG); CC BY-SA
-  3.0 (IXI); CC BY-NC-SA 3.0 (ABIDE I, OpenBHB); CC BY-NC (ADHD-200). OpenBHB
-  additionally asks users to accept the most restrictive data usage agreement of its
-  source cohorts. Pretraining: FOMO300K is CC BY-NC-SA 4.0, each of its collections
-  keeps its own license, and its HCP WU-Minn collections are under the HCP Open
-  Access Data Use Terms
+  UPENN-GBM, BraTS 2021, VS-SEG); CC BY 4.0 (MS3SEG); CC BY-SA 3.0 (IXI);
+  CC BY-NC-SA 3.0 (ABIDE I, OpenBHB); CC BY-NC (ADHD-200). OpenBHB additionally asks
+  users to accept the most restrictive data usage agreement of its source cohorts.
+  Pretraining: FOMO300K is CC BY-NC-SA 4.0, each of its collections keeps its own
+  license, and its HCP WU-Minn collections are under the HCP Open Access Data Use
+  Terms
   (https://www.humanconnectome.org/study/hcp-young-adult/document/wu-minn-hcp-consortium-open-access-data-use-terms).
   Each dataset's README states its license, terms and required citations.
 extra_gated_fields:
@@ -69,7 +69,7 @@ Each evaluation dataset has harmonized metadata tables, a fixed dev/test split, 
 | [SOOP](https://openneuro.org/datasets/ds004889) | 1,715 | FLAIR, DWI, ADC, lesion mask | stroke lesion segmentation, discharge mRS, NIHSS | CC0 | 27 GB |
 | [UCSF-PDGM](https://www.cancerimagingarchive.net/collection/ucsf-pdgm/) | 495 | T1w, T1c, T2w, FLAIR, DWI, ADC, tumor mask | IDH, MGMT, 1p/19q, grade, survival, tumor segmentation | CC BY 4.0 | 15.9 GB |
 | [UPENN-GBM](https://www.cancerimagingarchive.net/collection/upenn-gbm/) | 630 | T1w, T1c, T2w, FLAIR, tumor mask | survival, IDH1, MGMT, tumor segmentation | CC BY 4.0 | 25.3 GB |
-| [Vestibular-Schwannoma-SEG](https://www.cancerimagingarchive.net/collection/vestibular-schwannoma-seg/) | 235 | T1c, tumor mask | vestibular schwannoma segmentation | CC BY 4.0 | 9.0 GB |
+| [VS-SEG](https://www.cancerimagingarchive.net/collection/vestibular-schwannoma-seg/) | 235 | T1c, tumor mask | vestibular schwannoma segmentation | CC BY 4.0 | 9.0 GB |
 
 ### Manual
 
