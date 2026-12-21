@@ -348,6 +348,23 @@ def atlas_lesion(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def ms3seg_lesion(subset: Subset = "dev") -> Task:
+    """Multiple sclerosis white matter lesions on 2D axial FLAIR (~6 mm slices, ~7 mm apart)."""
+    dataset = create_dataset("ms3seg", modality="FLAIR", mask_target="mask_lesion")
+    keep = dataset.samples["mask_lesion_path"].notna()
+    ids, folds = fold_ids(dataset.samples, keep, subset, None)
+    return Task(
+        name="ms3seg_lesion",
+        type="segmentation",
+        subset=subset,
+        dataset=dataset,
+        target="mask_lesion",
+        ids=ids,
+        folds=folds,
+    )
+
+
+@register_task
 def oasis1_dementia(subset: Subset = "dev") -> Task:
     dataset = create_dataset("oasis1", modality="T1w")
     samples = dataset.samples

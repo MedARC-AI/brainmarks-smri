@@ -5,7 +5,7 @@ ENV TZ="$TZ" DEVCONTAINER=true
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl git iproute2 iptables jq less procps ruby tmux unzip \
-    time screen vim \
+    time screen vim 7zip 7zip-rar \
   && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # AWS CLI v2.
