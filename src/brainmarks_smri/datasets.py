@@ -277,6 +277,13 @@ def soop(modality: str = "DWI", **kwargs) -> BrainDataset:
 
 
 @register_dataset
+def srpbs(modality: str = "T1w", **kwargs) -> BrainDataset:
+    """SRPBS Open: schizophrenia and depression vs control, T1w (11 sites in Japan). Built on the
+    user side."""
+    return BrainDataset("srpbs", modality, **kwargs)
+
+
+@register_dataset
 def ucsf_pdgm(modality: str = "FLAIR", **kwargs) -> BrainDataset:
     """UCSF-PDGM: IDH and other glioma targets, tumor segmentation. Skull-stripped, co-registered
     T1w, T1c, T2w, FLAIR, DWI, ADC (not the `bias` copies), so every sequence uses the session's

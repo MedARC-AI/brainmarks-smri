@@ -181,6 +181,57 @@ def adhd_diagnosis(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def srpbs_schz(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("srpbs", modality="T1w")
+    samples = dataset.samples
+    # Only the 4 sites that recruited schizophrenia patients, so site doesn't predict the label.
+    patient_sites = samples.loc[samples["diagnosis"] == "SCHZ", "site"].unique()
+    keep = samples["diagnosis"].isin(["CONTROL", "SCHZ"]) & samples["site"].isin(patient_sites)
+    ids, folds = fold_ids(samples, keep, subset, "diagnosis")
+    return Task(
+        name="srpbs_schz",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="diagnosis",
+        ids=ids,
+        folds=folds,
+        classes=["CONTROL", "SCHZ"],
+    )
+
+
+@register_task
+def srpbs_mdd(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("srpbs", modality="T1w")
+    samples = dataset.samples
+    # Some sites scanned depression patients on a different image grid (cropped vs full field of
+    # view), so the grid predicts the label. Keep equal numbers of MDD and CONTROL per site, grid
+    # (a shape shared by at least 20 scans of the site, else "other") and subset, chosen at random.
+    patient_sites = samples.loc[samples["diagnosis"] == "MDD", "site"].unique()
+    labeled = samples[samples["diagnosis"].isin(["CONTROL", "MDD"])]
+    labeled = labeled[labeled["site"].isin(patient_sites)]
+    shape_counts = labeled.groupby(["site", "t1_shape"])["t1_shape"].transform("size")
+    grid = labeled["t1_shape"].where(shape_counts >= 20, "other")
+    keep = pd.Series(False, index=samples.index)
+    for _, stratum in labeled.groupby([labeled["site"], grid, labeled["split"]]):
+        class_counts = stratum["diagnosis"].value_counts()
+        n_per_class = 0 if len(class_counts) < 2 else class_counts.min()
+        for _, rows in stratum.groupby("diagnosis"):
+            keep[rows.sample(n_per_class, random_state=SEED).index] = True
+    ids, folds = fold_ids(samples, keep, subset, "diagnosis")
+    return Task(
+        name="srpbs_mdd",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="diagnosis",
+        ids=ids,
+        folds=folds,
+        classes=["CONTROL", "MDD"],
+    )
+
+
+@register_task
 def ixi_age(subset: Subset = "dev") -> Task:
     dataset = create_dataset("ixi", modality="T1w")
     keep = dataset.samples["age"].notna()
