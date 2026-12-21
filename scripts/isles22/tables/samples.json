@@ -1,0 +1,41 @@
+{
+  "participant_id": {
+    "Description": "Person identifier (as in the source, normalized where noted)."
+  },
+  "session_id": {
+    "Description": "Scan session identifier within the participant."
+  },
+  "age": {
+    "Description": "Age at scan.",
+    "Units": "years"
+  },
+  "sex": {
+    "Description": "Sex.",
+    "Levels": {
+      "M": "male",
+      "F": "female"
+    }
+  },
+  "site": {
+    "Description": "Stroke center, as coded by the source.",
+    "Source": "center_ids.xlsx",
+    "Levels": {
+      "1": "University Hospital of the Technical University Munich, Germany",
+      "2": "University Hospital of Bern, Switzerland"
+    }
+  },
+  "weight": {
+    "Description": "Body weight.",
+    "Units": "kg",
+    "Source": "weight"
+  },
+  "scanner_model": {
+    "Description": "Scanner model (from the DWI JSON sidecar, present for 144 cases).",
+    "Source": "sub-*_dwi.json ManufacturerModelName"
+  },
+  "lesion_volume": {
+    "Description": "Volume of the acute ischemic lesion mask (target region).",
+    "Units": "ml",
+    "Source": "derivatives/sub-*/ses-0001/*_msk.nii.gz"
+  }
+}
