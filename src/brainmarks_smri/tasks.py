@@ -181,6 +181,63 @@ def adhd_diagnosis(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def srpbs_schz(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("srpbs", modality="T1w")
+    samples = dataset.samples
+    # The share of patients differs by site (16-38%), so keep equal numbers of SCHZ and CONTROL
+    # per site and subset, chosen at random. Each site has one image grid.
+    labeled = samples[samples["diagnosis"].isin(["CONTROL", "SCHZ"])]
+    keep = pd.Series(False, index=samples.index)
+    for _, stratum in labeled.groupby(["site", "split"]):
+        class_counts = stratum["diagnosis"].value_counts()
+        n_per_class = 0 if len(class_counts) < 2 else class_counts.min()
+        for _, rows in stratum.groupby("diagnosis"):
+            keep[rows.sample(n_per_class, random_state=SEED).index] = True
+    ids, folds = fold_ids(samples, keep, subset, "diagnosis")
+    return Task(
+        name="srpbs_schz",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="diagnosis",
+        ids=ids,
+        folds=folds,
+        classes=["CONTROL", "SCHZ"],
+    )
+
+
+@register_task
+def srpbs_mdd(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("srpbs", modality="T1w")
+    samples = dataset.samples
+    # Some sites scanned depression patients on a different image grid (cropped vs full field of
+    # view), so the grid predicts the label. Keep equal numbers of MDD and CONTROL per site, grid
+    # (a shape shared by at least 20 scans of the site, else "other") and subset, chosen at random.
+    patient_sites = samples.loc[samples["diagnosis"] == "MDD", "site"].unique()
+    labeled = samples[samples["diagnosis"].isin(["CONTROL", "MDD"])]
+    labeled = labeled[labeled["site"].isin(patient_sites)]
+    shape_counts = labeled.groupby(["site", "t1_shape"])["t1_shape"].transform("size")
+    grid = labeled["t1_shape"].where(shape_counts >= 20, "other")
+    keep = pd.Series(False, index=samples.index)
+    for _, stratum in labeled.groupby([labeled["site"], grid, labeled["split"]]):
+        class_counts = stratum["diagnosis"].value_counts()
+        n_per_class = 0 if len(class_counts) < 2 else class_counts.min()
+        for _, rows in stratum.groupby("diagnosis"):
+            keep[rows.sample(n_per_class, random_state=SEED).index] = True
+    ids, folds = fold_ids(samples, keep, subset, "diagnosis")
+    return Task(
+        name="srpbs_mdd",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="diagnosis",
+        ids=ids,
+        folds=folds,
+        classes=["CONTROL", "MDD"],
+    )
+
+
+@register_task
 def ixi_age(subset: Subset = "dev") -> Task:
     dataset = create_dataset("ixi", modality="T1w")
     keep = dataset.samples["age"].notna()
@@ -271,6 +328,24 @@ def ucsf_idh(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def ucsf_mgmt(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("ucsf_pdgm", modality="FLAIR")
+    samples = dataset.samples
+    keep = (samples["session_id"] == "baseline") & samples["mgmt"].notna()
+    ids, folds = fold_ids(samples, keep, subset, "mgmt")
+    return Task(
+        name="ucsf_mgmt",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="mgmt",
+        ids=ids,
+        folds=folds,
+        classes=["negative", "positive"],
+    )
+
+
+@register_task
 def upenn_survival_1y(subset: Subset = "dev") -> Task:
     dataset = create_dataset("upenn_gbm", modality="FLAIR")
     samples = dataset.samples
@@ -290,6 +365,24 @@ def upenn_survival_1y(subset: Subset = "dev") -> Task:
         ids=ids,
         folds=folds,
         classes=[False, True],
+    )
+
+
+@register_task
+def upenn_mgmt(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("upenn_gbm", modality="FLAIR")
+    samples = dataset.samples
+    keep = (samples["session_id"] == "baseline") & samples["mgmt"].notna()
+    ids, folds = fold_ids(samples, keep, subset, "mgmt")
+    return Task(
+        name="upenn_mgmt",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="mgmt",
+        ids=ids,
+        folds=folds,
+        classes=["unmethylated", "methylated"],
     )
 
 
@@ -348,6 +441,23 @@ def atlas_lesion(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def isles22_lesion(subset: Subset = "dev") -> Task:
+    # Some masks are scaled int16 (lesion = 0.9999999998), so any nonzero label counts.
+    dataset = create_dataset("isles22", modality="DWI", mask_target="mask_lesion")
+    keep = dataset.samples["mask_lesion_path"].notna() & (dataset.samples["lesion_volume"] > 0)
+    ids, folds = fold_ids(dataset.samples, keep, subset, None)
+    return Task(
+        name="isles22_lesion",
+        type="segmentation",
+        subset=subset,
+        dataset=dataset,
+        target="mask_lesion",
+        ids=ids,
+        folds=folds,
+    )
+
+
+@register_task
 def ms3seg_lesion(subset: Subset = "dev") -> Task:
     """Multiple sclerosis white matter lesions on 2D axial FLAIR (~6 mm slices, ~7 mm apart)."""
     dataset = create_dataset("ms3seg", modality="FLAIR", mask_target="mask_lesion")
@@ -375,6 +485,24 @@ def vs_seg_tumor(subset: Subset = "dev") -> Task:
         subset=subset,
         dataset=dataset,
         target="mask_tumor",
+        ids=ids,
+        folds=folds,
+        label_values=[1],
+    )
+
+
+@register_task
+def wmh2017_wmh(subset: Subset = "dev") -> Task:
+    """White matter hyperintensities on FLAIR; label 2 (other pathology) counts as background."""
+    dataset = create_dataset("wmh2017", modality="FLAIR", mask_target="mask_wmh", label_values=[1])
+    keep = dataset.samples["mask_wmh_path"].notna() & (dataset.samples["wmh_volume"] > 0)
+    ids, folds = fold_ids(dataset.samples, keep, subset, None)
+    return Task(
+        name="wmh2017_wmh",
+        type="segmentation",
+        subset=subset,
+        dataset=dataset,
+        target="mask_wmh",
         ids=ids,
         folds=folds,
         label_values=[1],

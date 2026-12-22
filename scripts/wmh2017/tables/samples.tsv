@@ -1,0 +1,171 @@
+participant_id	session_id	age	sex	site	scanner	official_split	wmh_volume	wmh_count	other_pathology_volume
+sub-000	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	24.185	80	29.186
+sub-001	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	4.103	70	0.344
+sub-002	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	32.674	140	0.0
+sub-003	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	19.609	96	0.152
+sub-004	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	31.106	62	4.061
+sub-005	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	2.088	15	0.0
+sub-006	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	1.774	23	0.0
+sub-007	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	28.643	81	0.198
+sub-008	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	1.504	59	0.0
+sub-009	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	195.154	23	7.221
+sub-010	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	6.64	62	5.301
+sub-011	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	2.463	57	5.527
+sub-012	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	1.518	40	0.0
+sub-013	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	51.407	111	0.656
+sub-014	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	14.261	112	0.0
+sub-015	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	7.505	51	10.136
+sub-016	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	12.746	101	0.138
+sub-017	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	3.505	34	0.898
+sub-018	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	2.141	45	0.0
+sub-019	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	11.891	77	28.073
+sub-020	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	15.338	76	5.662
+sub-021	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	24.855	115	0.0
+sub-022	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	11.812	49	0.904
+sub-023	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	0.915	21	0.0
+sub-024	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	34.933	69	0.0
+sub-025	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	24.089	38	1.821
+sub-026	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	53.633	67	5.712
+sub-027	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	0.846	18	1.276
+sub-028	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	39.201	52	0.0
+sub-029	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	44.309	81	2.27
+sub-030	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	23.089	72	0.0
+sub-031	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	67.968	104	0.0
+sub-032	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	13.809	63	0.0
+sub-033	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	3.945	60	0.0
+sub-034	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	1.937	41	0.0
+sub-035	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	2.832	45	0.0
+sub-036	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	1.783	51	0.0
+sub-037	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	74.991	138	0.0
+sub-038	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	4.262	84	0.0
+sub-039	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	45.739	110	0.0
+sub-040	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	14.881	68	0.0
+sub-041	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	32.958	75	1.579
+sub-042	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	14.087	89	0.0
+sub-043	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	0.995	23	0.171
+sub-044	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	4.78	61	0.0
+sub-045	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	2.992	49	0.0
+sub-046	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	41.199	68	0.245
+sub-047	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	21.885	194	0.0
+sub-048	1	n/a	n/a	Utrecht	Philips Achieva 3T	test	1.722	34	0.0
+sub-049	1	n/a	n/a	Utrecht	Philips Achieva 3T	train	26.571	113	0.0
+sub-050	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	25.683	70	0.0
+sub-051	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	26.598	77	1.251
+sub-052	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	4.944	50	0.0
+sub-053	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	1.143	46	0.0
+sub-054	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	0.786	18	0.51
+sub-055	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	2.895	33	0.0
+sub-056	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	16.386	32	0.0
+sub-057	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	15.567	40	0.0
+sub-058	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	1.629	22	0.0
+sub-059	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	17.592	63	0.414
+sub-060	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	21.363	37	1.227
+sub-061	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	14.55	40	2.373
+sub-062	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	61.332	82	0.249
+sub-063	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	35.889	26	0.549
+sub-064	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	16.296	42	2.076
+sub-065	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	18.099	82	32.895
+sub-066	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	11.958	80	0.0
+sub-067	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	35.244	37	9.12
+sub-068	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	36.72	40	23.484
+sub-069	1	n/a	n/a	Singapore	Siemens TrioTim 3T	train	17.583	64	0.0
+sub-070	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	7.368	64	0.0
+sub-071	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	24.843	52	0.594
+sub-072	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	80.511	43	4.635
+sub-073	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	0.903	18	1.026
+sub-074	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	3.06	42	0.0
+sub-075	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	1.356	27	0.0
+sub-076	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	3.291	60	1.221
+sub-077	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	10.818	90	1.179
+sub-078	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	2.394	30	2.241
+sub-079	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	7.62	20	0.0
+sub-080	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	18.174	80	0.594
+sub-081	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	34.98	36	8.232
+sub-082	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	12.303	62	0.0
+sub-083	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	4.665	75	0.0
+sub-084	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	23.286	148	0.51
+sub-085	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	20.262	70	0.0
+sub-086	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	27.153	69	0.0
+sub-087	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	20.274	50	0.0
+sub-088	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	8.874	76	5.022
+sub-089	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	0.966	19	0.0
+sub-090	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	4.335	57	0.0
+sub-091	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	11.904	30	114.924
+sub-092	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	22.281	83	0.0
+sub-093	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	9.453	55	1.488
+sub-094	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	28.92	63	0.159
+sub-095	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	18.021	72	0.0
+sub-096	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	61.032	140	0.336
+sub-097	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	18.165	38	3.324
+sub-098	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	4.458	55	0.0
+sub-099	1	n/a	n/a	Singapore	Siemens TrioTim 3T	test	2.544	31	0.0
+sub-100	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	6.272	99	0.0
+sub-101	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	3.111	25	0.0
+sub-102	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	4.356	115	0.0
+sub-103	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	22.715	84	0.0
+sub-104	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	29.3	83	1.709
+sub-105	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	11.433	44	0.193
+sub-106	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	3.027	16	0.0
+sub-107	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	6.24	35	1.737
+sub-108	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	1.522	19	0.053
+sub-109	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	1.927	50	0.0
+sub-110	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	3.224	43	0.0
+sub-111	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	22.082	66	12.077
+sub-112	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	5.759	76	0.0
+sub-113	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	22.67	82	3.017
+sub-114	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	16.865	78	0.0
+sub-115	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	3.329	35	0.0
+sub-116	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	2.155	35	0.0
+sub-117	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	46.907	60	1.325
+sub-118	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	2.415	57	0.0
+sub-119	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	39.268	45	0.0
+sub-120	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	6.297	75	0.0
+sub-121	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	9.661	38	0.0
+sub-122	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	3.379	26	0.0
+sub-123	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	1.951	19	0.0
+sub-124	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	3.298	32	0.0
+sub-125	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	0.819	12	0.0
+sub-126	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	16.615	47	0.0
+sub-127	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	3.452	20	0.0
+sub-128	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	54.231	124	1.118
+sub-129	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	29.821	103	0.0
+sub-130	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	3.196	87	0.0
+sub-131	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	4.911	37	0.218
+sub-132	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	43.529	49	0.0
+sub-133	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	6.433	47	0.0
+sub-134	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	14.376	64	1.378
+sub-135	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	51.425	25	0.0
+sub-136	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	1.129	17	0.0
+sub-137	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	8.972	152	0.0
+sub-138	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	1.881	39	0.0
+sub-139	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	3.294	74	0.0
+sub-140	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	13.325	37	0.0
+sub-141	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	1.958	27	0.0
+sub-142	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	26.516	50	0.0
+sub-143	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	10.93	49	0.0
+sub-144	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	train	2.222	82	0.0
+sub-145	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	11.539	123	0.0
+sub-146	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	7.235	103	0.271
+sub-147	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	7.559	124	0.0
+sub-148	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	12.79	31	0.0
+sub-149	1	n/a	n/a	Amsterdam	GE Signa HDxt 3T	test	6.012	76	0.0
+sub-150	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	4.572	42	0.255
+sub-151	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	69.238	112	0.213
+sub-152	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	8.468	53	0.0
+sub-153	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	0.855	21	0.902
+sub-154	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	13.073	42	0.0
+sub-155	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	19.747	139	0.0
+sub-156	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	2.342	35	0.0
+sub-157	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	0.902	22	0.0
+sub-158	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	8.529	146	0.0
+sub-159	1	n/a	n/a	Amsterdam	GE Signa HDxt 1.5T	test	31.682	119	0.0
+sub-160	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	45.052	97	4.445
+sub-161	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	11.748	93	0.0
+sub-162	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	5.759	90	0.387
+sub-163	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	1.143	22	0.0
+sub-164	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	3.39	20	0.0
+sub-165	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	3.992	94	0.0
+sub-166	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	9.506	30	0.481
+sub-167	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	13.275	105	2.59
+sub-168	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	1.227	34	0.0
+sub-169	1	n/a	n/a	Amsterdam	Philips Ingenuity 3T	test	14.107	164	0.366

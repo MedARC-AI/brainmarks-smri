@@ -239,6 +239,13 @@ def ixi(modality: str = "T1w", **kwargs) -> BrainDataset:
 
 
 @register_dataset
+def isles22(modality: str = "DWI", **kwargs) -> BrainDataset:
+    """ISLES 2022: acute stroke lesion segmentation (masks on the DWI/ADC grid). Skull-stripped
+    DWI, ADC and FLAIR; FLAIR is on its own grid. Built on the user side."""
+    return BrainDataset("isles22", modality, **kwargs)
+
+
+@register_dataset
 def ms3seg(modality: str = "FLAIR", **kwargs) -> BrainDataset:
     """MS3SEG: multiple sclerosis lesion segmentation, 2D axial FLAIR (one 1.5 T center)."""
     return BrainDataset("ms3seg", modality, **kwargs)
@@ -270,6 +277,13 @@ def soop(modality: str = "DWI", **kwargs) -> BrainDataset:
 
 
 @register_dataset
+def srpbs(modality: str = "T1w", **kwargs) -> BrainDataset:
+    """SRPBS Open: schizophrenia and depression vs control, T1w (11 sites in Japan). Built on the
+    user side."""
+    return BrainDataset("srpbs", modality, **kwargs)
+
+
+@register_dataset
 def ucsf_pdgm(modality: str = "FLAIR", **kwargs) -> BrainDataset:
     """UCSF-PDGM: IDH and other glioma targets, tumor segmentation. Skull-stripped, co-registered
     T1w, T1c, T2w, FLAIR, DWI, ADC (not the `bias` copies), so every sequence uses the session's
@@ -289,3 +303,9 @@ def upenn_gbm(modality: str = "FLAIR", **kwargs) -> BrainDataset:
 def vs_seg(modality: str = "T1c", **kwargs) -> BrainDataset:
     """VS-SEG (TCIA Vestibular-Schwannoma-SEG): vestibular schwannoma segmentation, contrast T1."""
     return BrainDataset("vs_seg", modality, **kwargs)
+
+
+@register_dataset
+def wmh2017(modality: str = "FLAIR", **kwargs) -> BrainDataset:
+    """WMH 2017: white matter hyperintensity segmentation, FLAIR (three sites, five scanners)."""
+    return BrainDataset("wmh2017", modality, **kwargs)

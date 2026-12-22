@@ -1,0 +1,54 @@
+{
+  "participant_id": {
+    "Description": "Person identifier (as in the source, normalized where noted)."
+  },
+  "session_id": {
+    "Description": "Scan session identifier within the participant."
+  },
+  "age": {
+    "Description": "Not in the release (all n/a).",
+    "Units": "years"
+  },
+  "sex": {
+    "Description": "Not in the release (all n/a)."
+  },
+  "site": {
+    "Description": "Acquisition site.",
+    "Levels": {
+      "Utrecht": "UMC Utrecht",
+      "Singapore": "NUHS Singapore",
+      "Amsterdam": "VU Amsterdam"
+    }
+  },
+  "scanner": {
+    "Description": "Scanner (the release's site and scanner folders).",
+    "Levels": {
+      "Philips Achieva 3T": "Utrecht",
+      "Siemens TrioTim 3T": "Singapore",
+      "GE Signa HDxt 3T": "Amsterdam/GE3T",
+      "GE Signa HDxt 1.5T": "Amsterdam/GE1T5",
+      "Philips Ingenuity 3T": "Amsterdam/Philips_VU .PETMR_01."
+    }
+  },
+  "official_split": {
+    "Description": "Official challenge split.",
+    "Levels": {
+      "train": "training",
+      "test": "test"
+    }
+  },
+  "wmh_volume": {
+    "Description": "Volume of the WMH (label 1) in the reference segmentation.",
+    "Units": "ml",
+    "Source": "wmh.nii.gz"
+  },
+  "wmh_count": {
+    "Description": "Number of WMH: 26-connected components of label 1.",
+    "Source": "wmh.nii.gz"
+  },
+  "other_pathology_volume": {
+    "Description": "Volume of the other pathology (label 2), ignored by the challenge.",
+    "Units": "ml",
+    "Source": "wmh.nii.gz"
+  }
+}

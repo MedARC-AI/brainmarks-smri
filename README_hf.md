@@ -17,7 +17,7 @@ extra_gated_prompt: >-
   This collection redistributes public datasets, each under its own license.
   Evaluation: CC0 (CNP, SOOP); CC BY 4.0 + the TCIA Data Usage Policy (UCSF-PDGM,
   UPENN-GBM, BraTS 2021, VS-SEG); CC BY 4.0 (MS3SEG); CC BY-SA 3.0 (IXI);
-  CC BY-NC-SA 3.0 (ABIDE I, OpenBHB); CC BY-NC (ADHD-200). OpenBHB additionally asks
+  CC BY-NC-SA 3.0 (ABIDE I, OpenBHB); CC BY-NC (ADHD-200); CC BY-NC 4.0 (WMH 2017). OpenBHB additionally asks
   users to accept the most restrictive data usage agreement of its source cohorts.
   Pretraining: FOMO300K is CC BY-NC-SA 4.0, each of its collections keeps its own
   license, and its HCP WU-Minn collections are under the HCP Open Access Data Use
@@ -39,6 +39,7 @@ configs:
   - {config_name: ucsf_pdgm, data_files: ucsf_pdgm/tables/samples.tsv}
   - {config_name: upenn_gbm, data_files: upenn_gbm/tables/samples.tsv}
   - {config_name: vs_seg, data_files: vs_seg/tables/samples.tsv}
+  - {config_name: wmh2017, data_files: wmh2017/tables/samples.tsv}
   - {config_name: fomo300k, data_files: fomo300k/tables/images.parquet}
 ---
 
@@ -70,6 +71,7 @@ Each evaluation dataset has harmonized metadata tables, a fixed dev/test split, 
 | [UCSF-PDGM](https://www.cancerimagingarchive.net/collection/ucsf-pdgm/) | 495 | T1w, T1c, T2w, FLAIR, DWI, ADC, tumor mask | IDH, MGMT, 1p/19q, grade, survival, tumor segmentation | CC BY 4.0 | 15.9 GB |
 | [UPENN-GBM](https://www.cancerimagingarchive.net/collection/upenn-gbm/) | 630 | T1w, T1c, T2w, FLAIR, tumor mask | survival, IDH1, MGMT, tumor segmentation | CC BY 4.0 | 25.3 GB |
 | [VS-SEG](https://www.cancerimagingarchive.net/collection/vestibular-schwannoma-seg/) | 235 | T1c, tumor mask | vestibular schwannoma segmentation | CC BY 4.0 | 9.0 GB |
+| [WMH 2017](https://wmh.isi.uu.nl/) | 170 | T1w, FLAIR, WMH mask | white matter hyperintensity segmentation | CC BY-NC 4.0 | 2.4 GB |
 
 ### Manual
 
@@ -80,6 +82,8 @@ Each evaluation dataset has harmonized metadata tables, a fixed dev/test split, 
 | [FOMO26 Task 4](https://fomo26.github.io/) | 40 | T2w, nerve and vessel mask | trigeminal nerve and vessel segmentation | download link from the organizers | 2.2 GB |
 | [FOMO26 Task 5](https://fomo26.github.io/) | 48 | T1w | polymicrogyria | download link from the organizers | 1.1 GB |
 | [ATLAS R2.1](https://fcon_1000.projects.nitrc.org/indi/retro/atlas.html) | 955 | T1w, lesion mask | stroke lesion segmentation | apply for a decryption key | 2.9 GB |
+| [ISLES 2022](https://isles22.grand-challenge.org/) | 250 | DWI, ADC, FLAIR, lesion mask | acute stroke lesion segmentation | open download (Zenodo), no redistribution | 1.7 GB |
+| [SRPBS Open](https://bicr-resource.atr.jp/srpbsopen/) | 1,410 | T1w | schizophrenia, depression | register with the DecNef repository (or Synapse) | 17 GB |
 | [ADNI](https://adni.loni.usc.edu/) | 3,070 | T1w, FLAIR, longitudinal | diagnosis, conversion, cognition, amyloid and tau PET, CSF, plasma, FreeSurfer volumes | apply for ADNI data access (LONI IDA) | 65 GB |
 | [A4/LEARN](https://www.a4studydata.org/) | 1,773 | T1w, longitudinal | amyloid, tau PET, plasma pTau217, cognition (PACC), treatment arm | apply for A4 data access (LONI IDA) | 43 GB |
 

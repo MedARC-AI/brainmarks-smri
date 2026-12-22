@@ -37,11 +37,15 @@ SKIP_DESC = {
     "upenn_gbm": {"unstripped", "old", "old_unstripped"},
     "oasis1": {"mpr-1", "mpr-2", "mpr-3", "mpr-4", "mpr-5", "mpr-6", "t88", "t88_masked"},
     "oasis2": {"mpr-2", "mpr-3", "mpr-4", "3906-3"},
+    "wmh2017": {"space-FLAIR"},
 }
 # Skip skull-stripping for datasets that are already stripped.
-SKULL_STRIPPED = {"atlas", "brats2021", "upenn_gbm"}
+SKULL_STRIPPED = {"atlas", "brats2021", "isles22", "upenn_gbm"}
 # Skull-stripped images whose background is noise and speckles, not zeros.
-NOISY_BACKGROUND = {"atlas": "source/Training_Raw/R029/*"}
+NOISY_BACKGROUND = {
+    "atlas": "source/Training_Raw/R029/*",
+    "isles22": "source/sub-strokecase0046/ses-0001/dwi/sub-strokecase0046_ses-0001_dwi.nii.gz",
+}
 
 # ANTs treats seed 0 as "no seed".
 ANTS_SEED = 1

@@ -1,0 +1,55 @@
+{
+  "participant_id": {
+    "Description": "Person identifier (as in the source, normalized where noted)."
+  },
+  "session_id": {
+    "Description": "Scan session identifier within the participant."
+  },
+  "age": {
+    "Description": "Age at scan.",
+    "Units": "years"
+  },
+  "sex": {
+    "Description": "Sex.",
+    "Levels": {
+      "M": "male",
+      "F": "female"
+    }
+  },
+  "site": {
+    "Description": "Acquisition site, as coded by the source."
+  },
+  "diagnosis": {
+    "Description": "Diagnostic group (target).",
+    "Source": "diag",
+    "Levels": {
+      "CONTROL": "healthy control",
+      "ASD": "autism spectrum disorder",
+      "MDD": "major depressive disorder",
+      "OCD": "obsessive-compulsive disorder",
+      "SCHZ": "schizophrenia spectrum disorder",
+      "PAIN": "chronic pain",
+      "STROKE": "stroke",
+      "BIPOLAR": "bipolar disorder",
+      "DYSTHYMIA": "dysthymia",
+      "OTHER": "other disorder"
+    }
+  },
+  "handedness": {
+    "Description": "Dominant hand.",
+    "Source": "hand",
+    "Levels": {
+      "right": "right",
+      "left": "left",
+      "0": "code 0, not defined in README.txt"
+    }
+  },
+  "protocol": {
+    "Description": "Scanner protocol number (columns of MRI_protocols_T1w.tsv).",
+    "Source": "protocol"
+  },
+  "t1_shape": {
+    "Description": "T1w image grid (voxels). Some sites have both cropped and full grids.",
+    "Source": "defaced_mprage.nii.gz header"
+  }
+}
