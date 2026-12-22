@@ -328,6 +328,24 @@ def ucsf_idh(subset: Subset = "dev") -> Task:
 
 
 @register_task
+def ucsf_mgmt(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("ucsf_pdgm", modality="FLAIR")
+    samples = dataset.samples
+    keep = (samples["session_id"] == "baseline") & samples["mgmt"].notna()
+    ids, folds = fold_ids(samples, keep, subset, "mgmt")
+    return Task(
+        name="ucsf_mgmt",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="mgmt",
+        ids=ids,
+        folds=folds,
+        classes=["negative", "positive"],
+    )
+
+
+@register_task
 def upenn_survival_1y(subset: Subset = "dev") -> Task:
     dataset = create_dataset("upenn_gbm", modality="FLAIR")
     samples = dataset.samples
@@ -347,6 +365,24 @@ def upenn_survival_1y(subset: Subset = "dev") -> Task:
         ids=ids,
         folds=folds,
         classes=[False, True],
+    )
+
+
+@register_task
+def upenn_mgmt(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("upenn_gbm", modality="FLAIR")
+    samples = dataset.samples
+    keep = (samples["session_id"] == "baseline") & samples["mgmt"].notna()
+    ids, folds = fold_ids(samples, keep, subset, "mgmt")
+    return Task(
+        name="upenn_mgmt",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="mgmt",
+        ids=ids,
+        folds=folds,
+        classes=["unmethylated", "methylated"],
     )
 
 
