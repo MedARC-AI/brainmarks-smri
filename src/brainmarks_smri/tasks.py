@@ -935,6 +935,95 @@ def a4learn_pacc_decline(subset: Subset = "dev") -> Task:
     )
 
 
+def ppmi_diagnosis(name: str, other_cohort: str, subset: Subset) -> Task:
+    dataset = create_dataset("ppmi", modality="T1w")
+    samples = dataset.samples
+    # PD vs another cohort at baseline. The share of PD differs by site and enrollment phase, so
+    # keep equal numbers per site, phase and subset, chosen at random. Prodromal participants
+    # already diagnosed with PD at baseline are left out.
+    samples["pd"] = (samples["cohort"] == "PD").astype(float)
+    candidates = (
+        (samples["session_id"] == "bl")
+        & samples["cohort"].isin(["PD", other_cohort])
+        & ((samples["cohort"] == "PD") | (samples["dx"] != 1))
+    )
+    labeled = samples[candidates]
+    keep = pd.Series(False, index=samples.index)
+    for _, stratum in labeled.groupby(["site", "enroll_phase", "split"]):
+        class_counts = stratum["pd"].value_counts()
+        n_per_class = 0 if len(class_counts) < 2 else class_counts.min()
+        for _, rows in stratum.groupby("pd"):
+            keep[rows.sample(n_per_class, random_state=SEED).index] = True
+    ids, folds = fold_ids(samples, keep, subset, "pd")
+    return Task(
+        name=name,
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="pd",
+        ids=ids,
+        folds=folds,
+        classes=[0.0, 1.0],
+    )
+
+
+@register_task
+def ppmi_pd(subset: Subset = "dev") -> Task:
+    return ppmi_diagnosis("ppmi_pd", "HC", subset)
+
+
+@register_task
+def ppmi_pd_prodromal(subset: Subset = "dev") -> Task:
+    return ppmi_diagnosis("ppmi_pd_prodromal", "Prodromal", subset)
+
+
+@register_task
+def ppmi_datscan(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("ppmi", modality="T1w")
+    samples = dataset.samples
+    # DaTscan SPECT putamen binding ratio (both sides) at baseline, all cohorts.
+    keep = (samples["session_id"] == "bl") & samples["datscan_putamen"].notna()
+    ids, folds = fold_ids(samples, keep, subset, "datscan_putamen")
+    return Task(
+        name="ppmi_datscan",
+        type="regression",
+        subset=subset,
+        dataset=dataset,
+        target="datscan_putamen",
+        ids=ids,
+        folds=folds,
+    )
+
+
+@register_task
+def ppmi_conversion(subset: Subset = "dev") -> Task:
+    dataset = create_dataset("ppmi", modality="T1w")
+    samples = dataset.samples
+    # Prodromal at a phase 2 baseline (enrolled from 2020; phase 1 has few converters): PD, DLB or
+    # MSA diagnosed within 2 years vs none over at least 2 years. Later converters are left out.
+    converted = samples["years_to_conversion"] <= 2
+    stable = samples["years_to_conversion"].isna() & (samples["dx_followup_years"] >= 2)
+    samples["converted"] = converted.where(converted | stable)
+    keep = (
+        (samples["session_id"] == "bl")
+        & (samples["cohort"] == "Prodromal")
+        & (samples["enroll_phase"] == 2)
+        & ~samples["dx"].isin([1, 5, 11])
+        & samples["converted"].notna()
+    )
+    ids, folds = fold_ids(samples, keep, subset, "converted")
+    return Task(
+        name="ppmi_conversion",
+        type="classification",
+        subset=subset,
+        dataset=dataset,
+        target="converted",
+        ids=ids,
+        folds=folds,
+        classes=[False, True],
+    )
+
+
 # Groups of tasks, usable in place of task names; after the tasks, so that `all` has them.
 TASK_GROUPS: dict[str, list[str]] = {
     # The benchmark score is their mean: the primary target of each cohort, plus a few more tasks

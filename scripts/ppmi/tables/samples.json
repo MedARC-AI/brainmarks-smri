@@ -1,0 +1,1504 @@
+{
+  "participant_id": {
+    "Description": "Person identifier (as in the source, normalized where noted)."
+  },
+  "session_id": {
+    "Description": "Scan session identifier within the participant."
+  },
+  "age": {
+    "Description": "Age at scan.",
+    "Units": "years"
+  },
+  "sex": {
+    "Description": "Sex.",
+    "Levels": {
+      "M": "male",
+      "F": "female"
+    }
+  },
+  "site": {
+    "Description": "Acquisition site, as coded by the source."
+  },
+  "patno": {
+    "Description": "PPMI participant number (PATNO).",
+    "Source": "PATNO"
+  },
+  "visit": {
+    "Description": "PPMI visit code of the scan (SC: screening, used as bl)."
+  },
+  "scan_date": {
+    "Description": "Date of the T1w scan.",
+    "Source": "IDA acquisition date"
+  },
+  "t1w_series": {
+    "Description": "IDA series description of the T1w."
+  },
+  "field_strength": {
+    "Description": "Field strength of the T1w.",
+    "Units": "T"
+  },
+  "manufacturer": {
+    "Description": "Scanner manufacturer.",
+    "Source": "DICOM Manufacturer"
+  },
+  "scanner_model": {
+    "Description": "Scanner model.",
+    "Source": "DICOM ManufacturerModelName"
+  },
+  "cohort": {
+    "Description": "Cohort at Enrollment.",
+    "Source": "Curated Data Cut COHORT",
+    "Levels": {
+      "PD": "PD",
+      "HC": "HC",
+      "SWEDD": "SWEDD",
+      "Prodromal": "Prodromal"
+    }
+  },
+  "subgroup": {
+    "Description": "List of Subgroup(s) based on enrollment cohort/subgroup and IU Genetic Consensus data.",
+    "Source": "Curated Data Cut subgroup"
+  },
+  "analytic_subgroup": {
+    "Description": "Analytic subgroups for Prodromals enrolled in Phase 2 (excluding NMCs).",
+    "Source": "Curated Data Cut analytic_subgroup",
+    "Levels": {
+      "A1": "Participants with PSG-confirmed RBD with hyposmia (revised UPSIT %ile  <=15)",
+      "A2": "Participants with PSG-confirmed RBD without hyposmia (revised UPSIT %ile >15)",
+      "B": "Participants enrolled in hyposmia subgroup with possible RBD (self-endorsed by either prodromal history form or high interest questionnaire OR enrolled in the RBD cohort without PSG confirmation)",
+      "C": "Participants enrolled in hyposmia subgroup without self-endorsed RBD"
+    }
+  },
+  "enroll_phase": {
+    "Description": "Enrollment phase.",
+    "Source": "Curated Data Cut enroll_phase",
+    "Levels": {
+      "1": "Enrolled prior to June 2020 (Phase 1)",
+      "2": "Enrolled in June 2020 or later (Phase 2)"
+    }
+  },
+  "education": {
+    "Description": "Years of Education capped at 20.",
+    "Source": "Curated Data Cut EDUCYRS"
+  },
+  "race": {
+    "Description": "Race.",
+    "Source": "Curated Data Cut race",
+    "Levels": {
+      "1": "White",
+      "2": "Black",
+      "3": "Asian",
+      "4": "Other (includes multi-racial)"
+    }
+  },
+  "hispanic": {
+    "Description": "Indicator for Hispanic/Latino ethnicity.",
+    "Source": "Curated Data Cut HISPLAT",
+    "Levels": {
+      "0": "No",
+      "1": "Yes"
+    }
+  },
+  "handedness": {
+    "Description": "Handedness.",
+    "Source": "Curated Data Cut handed",
+    "Levels": {
+      "1": "Right",
+      "2": "Left",
+      "3": "Mixed"
+    }
+  },
+  "family_history_pd": {
+    "Description": "Family History of PD - Binary.",
+    "Source": "Curated Data Cut fampd_bin",
+    "Levels": {
+      "1": "Any Family w/PD",
+      "2": "No Family w/PD"
+    }
+  },
+  "age_at_pd_diagnosis": {
+    "Description": "Age at PD Diagnosis.",
+    "Source": "Curated Data Cut agediag"
+  },
+  "pd_duration_at_enrollment": {
+    "Description": "Duration from PD Diagnosis to Enrollment (Years).",
+    "Source": "Curated Data Cut duration_yrs"
+  },
+  "apoe_genotype": {
+    "Description": "APOE genotype.",
+    "Source": "Curated Data Cut APOE"
+  },
+  "apoe4": {
+    "Description": "Number of E4 alleles in APOE genotype.",
+    "Source": "Curated Data Cut APOE_e4"
+  },
+  "prs_gp2": {
+    "Description": "Polygenic risk score calculated using 157 SNPs; five proxy SNPs were chosen for variants with high missingness. Methods presented in Leonard and GP2 (2025).",
+    "Source": "Curated Data Cut GP2_proxy_PGS"
+  },
+  "prs_meta5": {
+    "Description": "Polygenic risk score calculated using 88/90 SNPs; includes proxy SNPs selected in protocol. Methods presented in Nalls, et al., 2019.",
+    "Source": "Curated Data Cut META5_proxy_PGS"
+  },
+  "dx": {
+    "Description": "Most likely primary diagnosis at the visit (PRIMDIAG code).",
+    "Source": "Curated Data Cut PRIMDIAG",
+    "Levels": {
+      "1": "Idiopathic PD",
+      "2": "Alzheimer's disease",
+      "3": "Frontotemporal dementia",
+      "4": "Corticobasal syndrome",
+      "5": "Dementia with Lewy bodies",
+      "6": "Dopa-responsive dystonia",
+      "7": "Essential tremor",
+      "8": "Hemiparkinson/hemiatrophy syndrome",
+      "9": "Juvenile autosomal recessive parkinsonism",
+      "10": "Motor neuron disease with parkinsonism",
+      "11": "Multiple system atrophy",
+      "12": "Neuroleptic-induced parkinsonism",
+      "13": "Normal pressure hydrocephalus",
+      "14": "Progressive supranuclear palsy",
+      "15": "Psychogenic parkinsonism",
+      "16": "Vascular parkinsonism",
+      "17": "No PD nor other neurological disorder",
+      "18": "Spinocerebellar Ataxia (SCA)",
+      "23": "Prodromal non-motor PD",
+      "24": "Prodromal motor PD",
+      "25": "Prodromal Synucleinopathy",
+      "97": "Other neurological disorder(s)"
+    }
+  },
+  "clinical_stage": {
+    "Description": "Functional stage based on clinical anchors only (ignoring SAA Status and DAT Status), defined as maximum value across the three clinical domains (cognitive, motor, and other non-motor).",
+    "Source": "Curated Data Cut Clinical_Stage",
+    "Levels": {
+      "1": "Stage 1 (No clinical signs or symptoms)",
+      "2": "Stage 2 (Subtle clinical signs or symptoms, but no functional impairment)",
+      "3": "Stage 3 (Slight functional impairment)",
+      "4": "Stage 4 (Mild functional impairment)",
+      "5": "Stage 5 (Moderate functional impairment)",
+      "6": "Stage 6 (Severe functional impairment)"
+    }
+  },
+  "nsd_stage": {
+    "Description": "Neuronal \u03b1-synuclein disease stage.",
+    "Source": "Curated Data Cut NSD_STAGE",
+    "Levels": {
+      "0": "Stage 0",
+      "1a": "Stage 1A",
+      "1b": "Stage 1B",
+      "2a": "Stage 2A",
+      "2b": "Stage 2B",
+      "3": "Stage 3",
+      "4": "Stage 4",
+      "5": "Stage 5",
+      "6": "Stage 6",
+      "Not NSD": "Not NSD"
+    }
+  },
+  "bmi": {
+    "Description": "Body Mass Index.",
+    "Source": "Curated Data Cut BMI"
+  },
+  "pd_treated": {
+    "Description": "Is the participant on dopaminergic medication or receiving deep brain stimulation for treating the symptoms of Parkinsons disease?.",
+    "Source": "Curated Data Cut PDTRTMNT",
+    "Levels": {
+      "0": "No",
+      "1": "Yes"
+    }
+  },
+  "ledd": {
+    "Description": "Total Levodopa Equivalent Daily Dose (LEDD).",
+    "Source": "Curated Data Cut LEDD"
+  },
+  "upsit": {
+    "Description": "UPSIT Raw Score.",
+    "Source": "Curated Data Cut upsit"
+  },
+  "upsit_percentile": {
+    "Description": "UPSIT Age-/Sex-Adjusted Percentile.",
+    "Source": "Curated Data Cut upsit_pctl"
+  },
+  "moca": {
+    "Description": "Montreal Cognitive Assessment (MoCA) Score (adjusted for education).",
+    "Source": "Curated Data Cut moca"
+  },
+  "rbdsq": {
+    "Description": "REM Sleep Behavior Disorder Screening Questionnaire (RBDSQ) total score.",
+    "Source": "Curated Data Cut rem"
+  },
+  "epworth": {
+    "Description": "Epworth Sleepiness Scale Score.",
+    "Source": "Curated Data Cut ess"
+  },
+  "gds": {
+    "Description": "Geriatric Depression Scale Score.",
+    "Source": "Curated Data Cut gds"
+  },
+  "stai": {
+    "Description": "State-Trait Anxiety Index (STAI) Total Score.",
+    "Source": "Curated Data Cut stai"
+  },
+  "scopa_aut": {
+    "Description": "SCOPA-AUT Total Score.",
+    "Source": "Curated Data Cut scopa"
+  },
+  "benton_jlo": {
+    "Description": "Benton Judgement of Line Orientation Score.",
+    "Source": "Curated Data Cut bjlot"
+  },
+  "hvlt_immediate": {
+    "Description": "HVLT Immediate/Total Recall.",
+    "Source": "Curated Data Cut hvlt_immediaterecall"
+  },
+  "hvlt_retention": {
+    "Description": "HVLT Retention.",
+    "Source": "Curated Data Cut hvlt_retention"
+  },
+  "letter_number": {
+    "Description": "Letter Number Sequencing Score.",
+    "Source": "Curated Data Cut lns"
+  },
+  "symbol_digit": {
+    "Description": "Symbol Digit Modalities Score.",
+    "Source": "Curated Data Cut SDMTOTAL"
+  },
+  "semantic_fluency": {
+    "Description": "Semantic Fluency (Animal) Score.",
+    "Source": "Curated Data Cut VLTANIM"
+  },
+  "lexical_fluency": {
+    "Description": "Lexical Fluency letter (FAS) Score.",
+    "Source": "Curated Data Cut lexical"
+  },
+  "quip": {
+    "Description": "Questionnaire for Impulsive-Compulsive Disorders in PD (QUIP) Score.",
+    "Source": "Curated Data Cut quip"
+  },
+  "orthostasis": {
+    "Description": "Indicator of whether systolic blood pressure change is greater than or equal to 20 OR diastolic blood pressure change is greater than or equal to 10..",
+    "Source": "Curated Data Cut orthostasis",
+    "Levels": {
+      "0": "No",
+      "1": "Yes"
+    }
+  },
+  "updrs1": {
+    "Description": "MDS-UPDRS Part I Score.",
+    "Source": "Curated Data Cut updrs1_score"
+  },
+  "updrs2": {
+    "Description": "MDS-UPDRS Part II Score.",
+    "Source": "Curated Data Cut updrs2_score"
+  },
+  "updrs3": {
+    "Description": "MDS-UPDRS Part III Score OFF (includes OFF and untreated scores).",
+    "Source": "Curated Data Cut updrs3_score"
+  },
+  "updrs3_on": {
+    "Description": "MDS-UPDRS Part III Score ON (includes ON and untreated scores).",
+    "Source": "Curated Data Cut updrs3_score_on"
+  },
+  "updrs4": {
+    "Description": "MDS-UPDRS Part IV Score.",
+    "Source": "Curated Data Cut updrs4_score"
+  },
+  "updrs_total": {
+    "Description": "MDS-UPDRS Total Score OFF (includes OFF and untreated scores).",
+    "Source": "Curated Data Cut updrs_totscore"
+  },
+  "hoehn_yahr": {
+    "Description": "Reclassified Hoehn & Yahr Stage (includes OFF and untreated scores).",
+    "Source": "Curated Data Cut hy",
+    "Levels": {
+      "0": "Stage 0",
+      "1": "Stage 1",
+      "2": "Stage 2",
+      "3": "Stages 3-5"
+    }
+  },
+  "hoehn_yahr_on": {
+    "Description": "Reclassified Hoehn & Yahr Stage (includes ON and untreated scores).",
+    "Source": "Curated Data Cut hy_on",
+    "Levels": {
+      "0": "Stage 0",
+      "1": "Stage 1",
+      "2": "Stage 2",
+      "3": "Stages 3-5"
+    }
+  },
+  "pigd": {
+    "Description": "PIGD OFF score (includes OFF and untreated scores).",
+    "Source": "Curated Data Cut pigd"
+  },
+  "td_pigd": {
+    "Description": "TD/PIGD classification OFF - 2 categories (includes OFF and untreated scores).",
+    "Source": "Curated Data Cut td_pigd",
+    "Levels": {
+      "1": "TD",
+      "2": "non-TD (PIGD or Indeterminate)"
+    }
+  },
+  "schwab_england_adl": {
+    "Description": "Modified Schwab & England Activities of Daily Living Score.",
+    "Source": "Curated Data Cut MSEADLG"
+  },
+  "csf_saa": {
+    "Description": "CSF SAA combined results, prioritizing the newest assay.",
+    "Source": "Curated Data Cut CSFSAA",
+    "Levels": {
+      "0": "Negative",
+      "1": "Positive LBD-like",
+      "2": "Inconclusive",
+      "3": "Positive MSA-like"
+    }
+  },
+  "csf_abeta42": {
+    "Description": "CSF A-beta 1-42 from Projects 125 and 159 combined (2016/2021 Elecsys assays).",
+    "Source": "Curated Data Cut abeta"
+  },
+  "csf_tau": {
+    "Description": "CSF t-tau from Projects 125 and 159 combined (2016/2021 Elecsys assays).",
+    "Source": "Curated Data Cut tau"
+  },
+  "csf_ptau": {
+    "Description": "CSF p-tau from Projects 125 and 159 combined (2016/2021 Elecsys assays).",
+    "Source": "Curated Data Cut ptau"
+  },
+  "csf_asyn": {
+    "Description": "CSF alpha-synuclein from Project 124 (2016 ELISA assay).",
+    "Source": "Curated Data Cut asyn"
+  },
+  "csf_nfl": {
+    "Description": "CSF Neurofilament Light from Project 152.",
+    "Source": "Curated Data Cut NFL_CSF"
+  },
+  "csf_high_hemoglobin": {
+    "Description": "Indicator of high CSF hemoglobin from Project 134 (2016 ELISA assay).",
+    "Source": "Curated Data Cut hemohi",
+    "Levels": {
+      "0": "<200",
+      "1": ">=200"
+    }
+  },
+  "serum_nfl": {
+    "Description": "Serum Neurofilament Light from Project 144.",
+    "Source": "Curated Data Cut nfl_serum"
+  },
+  "serum_urate": {
+    "Description": "Serum Uric Acid (mg/dL).",
+    "Source": "Curated Data Cut urate"
+  },
+  "plasma_ptau217": {
+    "Description": "Plasma p217+Tau from Project 208.",
+    "Source": "Curated Data Cut ptau217_plasma"
+  },
+  "datscan_caudate_l": {
+    "Description": "Left caudate, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_CAUDATE_L"
+  },
+  "datscan_caudate_r": {
+    "Description": "Right caudate, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_CAUDATE_R"
+  },
+  "datscan_caudate": {
+    "Description": "Bilateral caudate, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_CAUDATE_BILAT"
+  },
+  "datscan_putamen_l": {
+    "Description": "Left putamen, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_PUTAMEN_L"
+  },
+  "datscan_putamen_r": {
+    "Description": "Right putamen, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_PUTAMEN_R"
+  },
+  "datscan_putamen": {
+    "Description": "Bilateral putamen, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_PUTAMEN_BILAT"
+  },
+  "datscan_striatum_l": {
+    "Description": "Left striatum, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_STRIATUM_L"
+  },
+  "datscan_striatum_r": {
+    "Description": "Right striatum, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_STRIATUM_R"
+  },
+  "datscan_striatum": {
+    "Description": "Bilateral striatum, MIAKAT pipeline with cerebral white matter reference region.",
+    "Source": "Curated Data Cut MIA_STRIATUM_BILAT"
+  },
+  "datscan_lowest_putamen_expected": {
+    "Description": "Lowest putamen DaTscan SBR as a fraction of its age/sex expected value..",
+    "Source": "Curated Data Cut MIA_LOWPUT_EXPECTED"
+  },
+  "datscan_deficit": {
+    "Description": "Visit-level DAT SBR status - indicates whether age/sex-expected DaT ratio is < 0.75.",
+    "Source": "Curated Data Cut Stage_D",
+    "Levels": {
+      "0": "No",
+      "1": "Yes"
+    }
+  },
+  "years_to_conversion": {
+    "Description": "Years from the scan to the first later visit with PD, DLB or MSA as the most likely diagnosis (n/a: none, or already diagnosed at the scan).",
+    "Source": "Curated Data Cut PRIMDIAG",
+    "Units": "years"
+  },
+  "conversion_dx": {
+    "Description": "That diagnosis.",
+    "Source": "Curated Data Cut PRIMDIAG",
+    "Levels": {
+      "PD": "PD",
+      "DLB": "DLB",
+      "MSA": "MSA"
+    }
+  },
+  "dx_followup_years": {
+    "Description": "Years from the scan to the last later visit with a diagnosis.",
+    "Source": "Curated Data Cut PRIMDIAG",
+    "Units": "years"
+  },
+  "fs_vol_left_wm_hypointensities": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_WM_hypointensities.",
+    "Source": "FS7_ASEG_VOL Left_WM_hypointensities"
+  },
+  "fs_vol_brain_stem": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Brain_Stem.",
+    "Source": "FS7_ASEG_VOL Brain_Stem"
+  },
+  "fs_vol_left_non_wm_hypointensities": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_non_WM_hypointensities.",
+    "Source": "FS7_ASEG_VOL Left_non_WM_hypointensities"
+  },
+  "fs_vol_optic_chiasm": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Optic_Chiasm.",
+    "Source": "FS7_ASEG_VOL Optic_Chiasm"
+  },
+  "fs_vol_right_wm_hypointensities": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_WM_hypointensities.",
+    "Source": "FS7_ASEG_VOL Right_WM_hypointensities"
+  },
+  "fs_vol_brainsegvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: BrainSegVol.",
+    "Source": "FS7_ASEG_VOL BrainSegVol"
+  },
+  "fs_vol_right_lateral_ventricle": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Lateral_Ventricle.",
+    "Source": "FS7_ASEG_VOL Right_Lateral_Ventricle"
+  },
+  "fs_vol_cc_central": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CC_Central.",
+    "Source": "FS7_ASEG_VOL CC_Central"
+  },
+  "fs_vol_5th_ventricle": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: 5th_Ventricle.",
+    "Source": "FS7_ASEG_VOL 5th_Ventricle"
+  },
+  "fs_vol_right_choroid_plexus": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_choroid_plexus.",
+    "Source": "FS7_ASEG_VOL Right_choroid_plexus"
+  },
+  "fs_vol_right_cerebellum_white_matter": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Cerebellum_White_Matter.",
+    "Source": "FS7_ASEG_VOL Right_Cerebellum_White_Matter"
+  },
+  "fs_vol_left_vessel": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_vessel.",
+    "Source": "FS7_ASEG_VOL Left_vessel"
+  },
+  "fs_vol_left_cerebellum_cortex": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Cerebellum_Cortex.",
+    "Source": "FS7_ASEG_VOL Left_Cerebellum_Cortex"
+  },
+  "fs_vol_maskvol_to_etiv": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: MaskVol_to_eTIV.",
+    "Source": "FS7_ASEG_VOL MaskVol_to_eTIV"
+  },
+  "fs_vol_maskvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: MaskVol.",
+    "Source": "FS7_ASEG_VOL MaskVol"
+  },
+  "fs_vol_totalgrayvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: TotalGrayVol.",
+    "Source": "FS7_ASEG_VOL TotalGrayVol"
+  },
+  "fs_vol_left_choroid_plexus": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_choroid_plexus.",
+    "Source": "FS7_ASEG_VOL Left_choroid_plexus"
+  },
+  "fs_vol_right_inf_lat_vent": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Inf_Lat_Vent.",
+    "Source": "FS7_ASEG_VOL Right_Inf_Lat_Vent"
+  },
+  "fs_vol_left_pallidum": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Pallidum.",
+    "Source": "FS7_ASEG_VOL Left_Pallidum"
+  },
+  "fs_vol_left_thalamus": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Thalamus.",
+    "Source": "FS7_ASEG_VOL Left_Thalamus"
+  },
+  "fs_vol_right_ventraldc": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_VentralDC.",
+    "Source": "FS7_ASEG_VOL Right_VentralDC"
+  },
+  "fs_vol_rhcortexvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: rhCortexVol.",
+    "Source": "FS7_ASEG_VOL rhCortexVol"
+  },
+  "fs_vol_right_non_wm_hypointensities": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_non_WM_hypointensities.",
+    "Source": "FS7_ASEG_VOL Right_non_WM_hypointensities"
+  },
+  "fs_vol_brainsegvol_to_etiv": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: BrainSegVol_to_eTIV.",
+    "Source": "FS7_ASEG_VOL BrainSegVol_to_eTIV"
+  },
+  "fs_vol_right_amygdala": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Amygdala.",
+    "Source": "FS7_ASEG_VOL Right_Amygdala"
+  },
+  "fs_vol_left_amygdala": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Amygdala.",
+    "Source": "FS7_ASEG_VOL Left_Amygdala"
+  },
+  "fs_vol_estimatedtotalintracranialvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: EstimatedTotalIntraCranialVol.",
+    "Source": "FS7_ASEG_VOL EstimatedTotalIntraCranialVol"
+  },
+  "fs_vol_4th_ventricle": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: 4th_Ventricle.",
+    "Source": "FS7_ASEG_VOL 4th_Ventricle"
+  },
+  "fs_vol_left_inf_lat_vent": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Inf_Lat_Vent.",
+    "Source": "FS7_ASEG_VOL Left_Inf_Lat_Vent"
+  },
+  "fs_vol_cortexvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CortexVol.",
+    "Source": "FS7_ASEG_VOL CortexVol"
+  },
+  "fs_vol_right_pallidum": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Pallidum.",
+    "Source": "FS7_ASEG_VOL Right_Pallidum"
+  },
+  "fs_vol_lhcortexvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: lhCortexVol.",
+    "Source": "FS7_ASEG_VOL lhCortexVol"
+  },
+  "fs_vol_cc_anterior": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CC_Anterior.",
+    "Source": "FS7_ASEG_VOL CC_Anterior"
+  },
+  "fs_vol_cc_posterior": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CC_Posterior.",
+    "Source": "FS7_ASEG_VOL CC_Posterior"
+  },
+  "fs_vol_left_accumbens_area": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Accumbens_area.",
+    "Source": "FS7_ASEG_VOL Left_Accumbens_area"
+  },
+  "fs_vol_right_vessel": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_vessel.",
+    "Source": "FS7_ASEG_VOL Right_vessel"
+  },
+  "fs_vol_right_cerebellum_cortex": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Cerebellum_Cortex.",
+    "Source": "FS7_ASEG_VOL Right_Cerebellum_Cortex"
+  },
+  "fs_vol_left_putamen": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Putamen.",
+    "Source": "FS7_ASEG_VOL Left_Putamen"
+  },
+  "fs_vol_3rd_ventricle": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: 3rd_Ventricle.",
+    "Source": "FS7_ASEG_VOL 3rd_Ventricle"
+  },
+  "fs_vol_non_wm_hypointensities": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: non_WM_hypointensities.",
+    "Source": "FS7_ASEG_VOL non_WM_hypointensities"
+  },
+  "fs_vol_right_caudate": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Caudate.",
+    "Source": "FS7_ASEG_VOL Right_Caudate"
+  },
+  "fs_vol_cc_mid_posterior": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CC_Mid_Posterior.",
+    "Source": "FS7_ASEG_VOL CC_Mid_Posterior"
+  },
+  "fs_vol_lhsurfaceholes": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: lhSurfaceHoles.",
+    "Source": "FS7_ASEG_VOL lhSurfaceHoles"
+  },
+  "fs_vol_left_hippocampus": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Hippocampus.",
+    "Source": "FS7_ASEG_VOL Left_Hippocampus"
+  },
+  "fs_vol_right_hippocampus": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Hippocampus.",
+    "Source": "FS7_ASEG_VOL Right_Hippocampus"
+  },
+  "fs_vol_left_caudate": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Caudate.",
+    "Source": "FS7_ASEG_VOL Left_Caudate"
+  },
+  "fs_vol_rhcerebralwhitemattervol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: rhCerebralWhiteMatterVol.",
+    "Source": "FS7_ASEG_VOL rhCerebralWhiteMatterVol"
+  },
+  "fs_vol_right_putamen": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Putamen.",
+    "Source": "FS7_ASEG_VOL Right_Putamen"
+  },
+  "fs_vol_wm_hypointensities": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: WM_hypointensities.",
+    "Source": "FS7_ASEG_VOL WM_hypointensities"
+  },
+  "fs_vol_right_accumbens_area": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Accumbens_area.",
+    "Source": "FS7_ASEG_VOL Right_Accumbens_area"
+  },
+  "fs_vol_rhsurfaceholes": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: rhSurfaceHoles.",
+    "Source": "FS7_ASEG_VOL rhSurfaceHoles"
+  },
+  "fs_vol_lhcerebralwhitemattervol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: lhCerebralWhiteMatterVol.",
+    "Source": "FS7_ASEG_VOL lhCerebralWhiteMatterVol"
+  },
+  "fs_vol_brainsegvolnotvent": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: BrainSegVolNotVent.",
+    "Source": "FS7_ASEG_VOL BrainSegVolNotVent"
+  },
+  "fs_vol_left_cerebellum_white_matter": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Cerebellum_White_Matter.",
+    "Source": "FS7_ASEG_VOL Left_Cerebellum_White_Matter"
+  },
+  "fs_vol_left_ventraldc": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_VentralDC.",
+    "Source": "FS7_ASEG_VOL Left_VentralDC"
+  },
+  "fs_vol_supratentorialvolnotvent": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: SupraTentorialVolNotVent.",
+    "Source": "FS7_ASEG_VOL SupraTentorialVolNotVent"
+  },
+  "fs_vol_cc_mid_anterior": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CC_Mid_Anterior.",
+    "Source": "FS7_ASEG_VOL CC_Mid_Anterior"
+  },
+  "fs_vol_supratentorialvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: SupraTentorialVol.",
+    "Source": "FS7_ASEG_VOL SupraTentorialVol"
+  },
+  "fs_vol_subcortgrayvol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: SubCortGrayVol.",
+    "Source": "FS7_ASEG_VOL SubCortGrayVol"
+  },
+  "fs_vol_right_thalamus": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Right_Thalamus.",
+    "Source": "FS7_ASEG_VOL Right_Thalamus"
+  },
+  "fs_vol_left_lateral_ventricle": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: Left_Lateral_Ventricle.",
+    "Source": "FS7_ASEG_VOL Left_Lateral_Ventricle"
+  },
+  "fs_vol_csf": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CSF.",
+    "Source": "FS7_ASEG_VOL CSF"
+  },
+  "fs_vol_surfaceholes": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: SurfaceHoles.",
+    "Source": "FS7_ASEG_VOL SurfaceHoles"
+  },
+  "fs_vol_cerebralwhitemattervol": {
+    "Description": "FreeSurfer 7 (PPMI) aseg volume or measure: CerebralWhiteMatterVol.",
+    "Source": "FS7_ASEG_VOL CerebralWhiteMatterVol"
+  },
+  "fs_thick_lh_bankssts": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_bankssts.",
+    "Source": "FS7_APARC_CTH lh_bankssts"
+  },
+  "fs_thick_lh_caudalanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_caudalanteriorcingulate.",
+    "Source": "FS7_APARC_CTH lh_caudalanteriorcingulate"
+  },
+  "fs_thick_lh_caudalmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_caudalmiddlefrontal.",
+    "Source": "FS7_APARC_CTH lh_caudalmiddlefrontal"
+  },
+  "fs_thick_lh_cuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_cuneus.",
+    "Source": "FS7_APARC_CTH lh_cuneus"
+  },
+  "fs_thick_lh_entorhinal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_entorhinal.",
+    "Source": "FS7_APARC_CTH lh_entorhinal"
+  },
+  "fs_thick_lh_fusiform": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_fusiform.",
+    "Source": "FS7_APARC_CTH lh_fusiform"
+  },
+  "fs_thick_lh_inferiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_inferiorparietal.",
+    "Source": "FS7_APARC_CTH lh_inferiorparietal"
+  },
+  "fs_thick_lh_inferiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_inferiortemporal.",
+    "Source": "FS7_APARC_CTH lh_inferiortemporal"
+  },
+  "fs_thick_lh_isthmuscingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_isthmuscingulate.",
+    "Source": "FS7_APARC_CTH lh_isthmuscingulate"
+  },
+  "fs_thick_lh_lateraloccipital": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_lateraloccipital.",
+    "Source": "FS7_APARC_CTH lh_lateraloccipital"
+  },
+  "fs_thick_lh_lateralorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_lateralorbitofrontal.",
+    "Source": "FS7_APARC_CTH lh_lateralorbitofrontal"
+  },
+  "fs_thick_lh_lingual": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_lingual.",
+    "Source": "FS7_APARC_CTH lh_lingual"
+  },
+  "fs_thick_lh_medialorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_medialorbitofrontal.",
+    "Source": "FS7_APARC_CTH lh_medialorbitofrontal"
+  },
+  "fs_thick_lh_middletemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_middletemporal.",
+    "Source": "FS7_APARC_CTH lh_middletemporal"
+  },
+  "fs_thick_lh_parahippocampal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_parahippocampal.",
+    "Source": "FS7_APARC_CTH lh_parahippocampal"
+  },
+  "fs_thick_lh_paracentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_paracentral.",
+    "Source": "FS7_APARC_CTH lh_paracentral"
+  },
+  "fs_thick_lh_parsopercularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_parsopercularis.",
+    "Source": "FS7_APARC_CTH lh_parsopercularis"
+  },
+  "fs_thick_lh_parsorbitalis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_parsorbitalis.",
+    "Source": "FS7_APARC_CTH lh_parsorbitalis"
+  },
+  "fs_thick_lh_parstriangularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_parstriangularis.",
+    "Source": "FS7_APARC_CTH lh_parstriangularis"
+  },
+  "fs_thick_lh_pericalcarine": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_pericalcarine.",
+    "Source": "FS7_APARC_CTH lh_pericalcarine"
+  },
+  "fs_thick_lh_postcentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_postcentral.",
+    "Source": "FS7_APARC_CTH lh_postcentral"
+  },
+  "fs_thick_lh_posteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_posteriorcingulate.",
+    "Source": "FS7_APARC_CTH lh_posteriorcingulate"
+  },
+  "fs_thick_lh_precentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_precentral.",
+    "Source": "FS7_APARC_CTH lh_precentral"
+  },
+  "fs_thick_lh_precuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_precuneus.",
+    "Source": "FS7_APARC_CTH lh_precuneus"
+  },
+  "fs_thick_lh_rostralanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_rostralanteriorcingulate.",
+    "Source": "FS7_APARC_CTH lh_rostralanteriorcingulate"
+  },
+  "fs_thick_lh_rostralmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_rostralmiddlefrontal.",
+    "Source": "FS7_APARC_CTH lh_rostralmiddlefrontal"
+  },
+  "fs_thick_lh_superiorfrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_superiorfrontal.",
+    "Source": "FS7_APARC_CTH lh_superiorfrontal"
+  },
+  "fs_thick_lh_superiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_superiorparietal.",
+    "Source": "FS7_APARC_CTH lh_superiorparietal"
+  },
+  "fs_thick_lh_superiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_superiortemporal.",
+    "Source": "FS7_APARC_CTH lh_superiortemporal"
+  },
+  "fs_thick_lh_supramarginal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_supramarginal.",
+    "Source": "FS7_APARC_CTH lh_supramarginal"
+  },
+  "fs_thick_lh_frontalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_frontalpole.",
+    "Source": "FS7_APARC_CTH lh_frontalpole"
+  },
+  "fs_thick_lh_temporalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_temporalpole.",
+    "Source": "FS7_APARC_CTH lh_temporalpole"
+  },
+  "fs_thick_lh_transversetemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_transversetemporal.",
+    "Source": "FS7_APARC_CTH lh_transversetemporal"
+  },
+  "fs_thick_lh_insula": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_insula.",
+    "Source": "FS7_APARC_CTH lh_insula"
+  },
+  "fs_thick_lh_meanthickness": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: lh_MeanThickness.",
+    "Source": "FS7_APARC_CTH lh_MeanThickness"
+  },
+  "fs_thick_rh_bankssts": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_bankssts.",
+    "Source": "FS7_APARC_CTH rh_bankssts"
+  },
+  "fs_thick_rh_caudalanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_caudalanteriorcingulate.",
+    "Source": "FS7_APARC_CTH rh_caudalanteriorcingulate"
+  },
+  "fs_thick_rh_caudalmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_caudalmiddlefrontal.",
+    "Source": "FS7_APARC_CTH rh_caudalmiddlefrontal"
+  },
+  "fs_thick_rh_cuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_cuneus.",
+    "Source": "FS7_APARC_CTH rh_cuneus"
+  },
+  "fs_thick_rh_entorhinal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_entorhinal.",
+    "Source": "FS7_APARC_CTH rh_entorhinal"
+  },
+  "fs_thick_rh_fusiform": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_fusiform.",
+    "Source": "FS7_APARC_CTH rh_fusiform"
+  },
+  "fs_thick_rh_inferiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_inferiorparietal.",
+    "Source": "FS7_APARC_CTH rh_inferiorparietal"
+  },
+  "fs_thick_rh_inferiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_inferiortemporal.",
+    "Source": "FS7_APARC_CTH rh_inferiortemporal"
+  },
+  "fs_thick_rh_isthmuscingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_isthmuscingulate.",
+    "Source": "FS7_APARC_CTH rh_isthmuscingulate"
+  },
+  "fs_thick_rh_lateraloccipital": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_lateraloccipital.",
+    "Source": "FS7_APARC_CTH rh_lateraloccipital"
+  },
+  "fs_thick_rh_lateralorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_lateralorbitofrontal.",
+    "Source": "FS7_APARC_CTH rh_lateralorbitofrontal"
+  },
+  "fs_thick_rh_lingual": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_lingual.",
+    "Source": "FS7_APARC_CTH rh_lingual"
+  },
+  "fs_thick_rh_medialorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_medialorbitofrontal.",
+    "Source": "FS7_APARC_CTH rh_medialorbitofrontal"
+  },
+  "fs_thick_rh_middletemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_middletemporal.",
+    "Source": "FS7_APARC_CTH rh_middletemporal"
+  },
+  "fs_thick_rh_parahippocampal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_parahippocampal.",
+    "Source": "FS7_APARC_CTH rh_parahippocampal"
+  },
+  "fs_thick_rh_paracentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_paracentral.",
+    "Source": "FS7_APARC_CTH rh_paracentral"
+  },
+  "fs_thick_rh_parsopercularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_parsopercularis.",
+    "Source": "FS7_APARC_CTH rh_parsopercularis"
+  },
+  "fs_thick_rh_parsorbitalis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_parsorbitalis.",
+    "Source": "FS7_APARC_CTH rh_parsorbitalis"
+  },
+  "fs_thick_rh_parstriangularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_parstriangularis.",
+    "Source": "FS7_APARC_CTH rh_parstriangularis"
+  },
+  "fs_thick_rh_pericalcarine": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_pericalcarine.",
+    "Source": "FS7_APARC_CTH rh_pericalcarine"
+  },
+  "fs_thick_rh_postcentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_postcentral.",
+    "Source": "FS7_APARC_CTH rh_postcentral"
+  },
+  "fs_thick_rh_posteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_posteriorcingulate.",
+    "Source": "FS7_APARC_CTH rh_posteriorcingulate"
+  },
+  "fs_thick_rh_precentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_precentral.",
+    "Source": "FS7_APARC_CTH rh_precentral"
+  },
+  "fs_thick_rh_precuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_precuneus.",
+    "Source": "FS7_APARC_CTH rh_precuneus"
+  },
+  "fs_thick_rh_rostralanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_rostralanteriorcingulate.",
+    "Source": "FS7_APARC_CTH rh_rostralanteriorcingulate"
+  },
+  "fs_thick_rh_rostralmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_rostralmiddlefrontal.",
+    "Source": "FS7_APARC_CTH rh_rostralmiddlefrontal"
+  },
+  "fs_thick_rh_superiorfrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_superiorfrontal.",
+    "Source": "FS7_APARC_CTH rh_superiorfrontal"
+  },
+  "fs_thick_rh_superiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_superiorparietal.",
+    "Source": "FS7_APARC_CTH rh_superiorparietal"
+  },
+  "fs_thick_rh_superiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_superiortemporal.",
+    "Source": "FS7_APARC_CTH rh_superiortemporal"
+  },
+  "fs_thick_rh_supramarginal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_supramarginal.",
+    "Source": "FS7_APARC_CTH rh_supramarginal"
+  },
+  "fs_thick_rh_frontalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_frontalpole.",
+    "Source": "FS7_APARC_CTH rh_frontalpole"
+  },
+  "fs_thick_rh_temporalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_temporalpole.",
+    "Source": "FS7_APARC_CTH rh_temporalpole"
+  },
+  "fs_thick_rh_transversetemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_transversetemporal.",
+    "Source": "FS7_APARC_CTH rh_transversetemporal"
+  },
+  "fs_thick_rh_insula": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_insula.",
+    "Source": "FS7_APARC_CTH rh_insula"
+  },
+  "fs_thick_rh_meanthickness": {
+    "Description": "FreeSurfer 7 (PPMI) cortical thickness: rh_MeanThickness.",
+    "Source": "FS7_APARC_CTH rh_MeanThickness"
+  },
+  "fs_area_lh_bankssts": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_bankssts.",
+    "Source": "FS7_APARC_SA lh_bankssts"
+  },
+  "fs_area_lh_caudalanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_caudalanteriorcingulate.",
+    "Source": "FS7_APARC_SA lh_caudalanteriorcingulate"
+  },
+  "fs_area_lh_caudalmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_caudalmiddlefrontal.",
+    "Source": "FS7_APARC_SA lh_caudalmiddlefrontal"
+  },
+  "fs_area_lh_cuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_cuneus.",
+    "Source": "FS7_APARC_SA lh_cuneus"
+  },
+  "fs_area_lh_entorhinal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_entorhinal.",
+    "Source": "FS7_APARC_SA lh_entorhinal"
+  },
+  "fs_area_lh_fusiform": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_fusiform.",
+    "Source": "FS7_APARC_SA lh_fusiform"
+  },
+  "fs_area_lh_inferiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_inferiorparietal.",
+    "Source": "FS7_APARC_SA lh_inferiorparietal"
+  },
+  "fs_area_lh_inferiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_inferiortemporal.",
+    "Source": "FS7_APARC_SA lh_inferiortemporal"
+  },
+  "fs_area_lh_isthmuscingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_isthmuscingulate.",
+    "Source": "FS7_APARC_SA lh_isthmuscingulate"
+  },
+  "fs_area_lh_lateraloccipital": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_lateraloccipital.",
+    "Source": "FS7_APARC_SA lh_lateraloccipital"
+  },
+  "fs_area_lh_lateralorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_lateralorbitofrontal.",
+    "Source": "FS7_APARC_SA lh_lateralorbitofrontal"
+  },
+  "fs_area_lh_lingual": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_lingual.",
+    "Source": "FS7_APARC_SA lh_lingual"
+  },
+  "fs_area_lh_medialorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_medialorbitofrontal.",
+    "Source": "FS7_APARC_SA lh_medialorbitofrontal"
+  },
+  "fs_area_lh_middletemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_middletemporal.",
+    "Source": "FS7_APARC_SA lh_middletemporal"
+  },
+  "fs_area_lh_parahippocampal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_parahippocampal.",
+    "Source": "FS7_APARC_SA lh_parahippocampal"
+  },
+  "fs_area_lh_paracentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_paracentral.",
+    "Source": "FS7_APARC_SA lh_paracentral"
+  },
+  "fs_area_lh_parsopercularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_parsopercularis.",
+    "Source": "FS7_APARC_SA lh_parsopercularis"
+  },
+  "fs_area_lh_parsorbitalis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_parsorbitalis.",
+    "Source": "FS7_APARC_SA lh_parsorbitalis"
+  },
+  "fs_area_lh_parstriangularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_parstriangularis.",
+    "Source": "FS7_APARC_SA lh_parstriangularis"
+  },
+  "fs_area_lh_pericalcarine": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_pericalcarine.",
+    "Source": "FS7_APARC_SA lh_pericalcarine"
+  },
+  "fs_area_lh_postcentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_postcentral.",
+    "Source": "FS7_APARC_SA lh_postcentral"
+  },
+  "fs_area_lh_posteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_posteriorcingulate.",
+    "Source": "FS7_APARC_SA lh_posteriorcingulate"
+  },
+  "fs_area_lh_precentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_precentral.",
+    "Source": "FS7_APARC_SA lh_precentral"
+  },
+  "fs_area_lh_precuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_precuneus.",
+    "Source": "FS7_APARC_SA lh_precuneus"
+  },
+  "fs_area_lh_rostralanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_rostralanteriorcingulate.",
+    "Source": "FS7_APARC_SA lh_rostralanteriorcingulate"
+  },
+  "fs_area_lh_rostralmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_rostralmiddlefrontal.",
+    "Source": "FS7_APARC_SA lh_rostralmiddlefrontal"
+  },
+  "fs_area_lh_superiorfrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_superiorfrontal.",
+    "Source": "FS7_APARC_SA lh_superiorfrontal"
+  },
+  "fs_area_lh_superiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_superiorparietal.",
+    "Source": "FS7_APARC_SA lh_superiorparietal"
+  },
+  "fs_area_lh_superiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_superiortemporal.",
+    "Source": "FS7_APARC_SA lh_superiortemporal"
+  },
+  "fs_area_lh_supramarginal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_supramarginal.",
+    "Source": "FS7_APARC_SA lh_supramarginal"
+  },
+  "fs_area_lh_frontalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_frontalpole.",
+    "Source": "FS7_APARC_SA lh_frontalpole"
+  },
+  "fs_area_lh_temporalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_temporalpole.",
+    "Source": "FS7_APARC_SA lh_temporalpole"
+  },
+  "fs_area_lh_transversetemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_transversetemporal.",
+    "Source": "FS7_APARC_SA lh_transversetemporal"
+  },
+  "fs_area_lh_insula": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_insula.",
+    "Source": "FS7_APARC_SA lh_insula"
+  },
+  "fs_area_lh_whitesurfarea": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: lh_WhiteSurfArea.",
+    "Source": "FS7_APARC_SA lh_WhiteSurfArea"
+  },
+  "fs_area_rh_bankssts": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_bankssts.",
+    "Source": "FS7_APARC_SA rh_bankssts"
+  },
+  "fs_area_rh_caudalanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_caudalanteriorcingulate.",
+    "Source": "FS7_APARC_SA rh_caudalanteriorcingulate"
+  },
+  "fs_area_rh_caudalmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_caudalmiddlefrontal.",
+    "Source": "FS7_APARC_SA rh_caudalmiddlefrontal"
+  },
+  "fs_area_rh_cuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_cuneus.",
+    "Source": "FS7_APARC_SA rh_cuneus"
+  },
+  "fs_area_rh_entorhinal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_entorhinal.",
+    "Source": "FS7_APARC_SA rh_entorhinal"
+  },
+  "fs_area_rh_fusiform": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_fusiform.",
+    "Source": "FS7_APARC_SA rh_fusiform"
+  },
+  "fs_area_rh_inferiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_inferiorparietal.",
+    "Source": "FS7_APARC_SA rh_inferiorparietal"
+  },
+  "fs_area_rh_inferiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_inferiortemporal.",
+    "Source": "FS7_APARC_SA rh_inferiortemporal"
+  },
+  "fs_area_rh_isthmuscingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_isthmuscingulate.",
+    "Source": "FS7_APARC_SA rh_isthmuscingulate"
+  },
+  "fs_area_rh_lateraloccipital": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_lateraloccipital.",
+    "Source": "FS7_APARC_SA rh_lateraloccipital"
+  },
+  "fs_area_rh_lateralorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_lateralorbitofrontal.",
+    "Source": "FS7_APARC_SA rh_lateralorbitofrontal"
+  },
+  "fs_area_rh_lingual": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_lingual.",
+    "Source": "FS7_APARC_SA rh_lingual"
+  },
+  "fs_area_rh_medialorbitofrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_medialorbitofrontal.",
+    "Source": "FS7_APARC_SA rh_medialorbitofrontal"
+  },
+  "fs_area_rh_middletemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_middletemporal.",
+    "Source": "FS7_APARC_SA rh_middletemporal"
+  },
+  "fs_area_rh_parahippocampal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_parahippocampal.",
+    "Source": "FS7_APARC_SA rh_parahippocampal"
+  },
+  "fs_area_rh_paracentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_paracentral.",
+    "Source": "FS7_APARC_SA rh_paracentral"
+  },
+  "fs_area_rh_parsopercularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_parsopercularis.",
+    "Source": "FS7_APARC_SA rh_parsopercularis"
+  },
+  "fs_area_rh_parsorbitalis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_parsorbitalis.",
+    "Source": "FS7_APARC_SA rh_parsorbitalis"
+  },
+  "fs_area_rh_parstriangularis": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_parstriangularis.",
+    "Source": "FS7_APARC_SA rh_parstriangularis"
+  },
+  "fs_area_rh_pericalcarine": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_pericalcarine.",
+    "Source": "FS7_APARC_SA rh_pericalcarine"
+  },
+  "fs_area_rh_postcentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_postcentral.",
+    "Source": "FS7_APARC_SA rh_postcentral"
+  },
+  "fs_area_rh_posteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_posteriorcingulate.",
+    "Source": "FS7_APARC_SA rh_posteriorcingulate"
+  },
+  "fs_area_rh_precentral": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_precentral.",
+    "Source": "FS7_APARC_SA rh_precentral"
+  },
+  "fs_area_rh_precuneus": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_precuneus.",
+    "Source": "FS7_APARC_SA rh_precuneus"
+  },
+  "fs_area_rh_rostralanteriorcingulate": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_rostralanteriorcingulate.",
+    "Source": "FS7_APARC_SA rh_rostralanteriorcingulate"
+  },
+  "fs_area_rh_rostralmiddlefrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_rostralmiddlefrontal.",
+    "Source": "FS7_APARC_SA rh_rostralmiddlefrontal"
+  },
+  "fs_area_rh_superiorfrontal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_superiorfrontal.",
+    "Source": "FS7_APARC_SA rh_superiorfrontal"
+  },
+  "fs_area_rh_superiorparietal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_superiorparietal.",
+    "Source": "FS7_APARC_SA rh_superiorparietal"
+  },
+  "fs_area_rh_superiortemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_superiortemporal.",
+    "Source": "FS7_APARC_SA rh_superiortemporal"
+  },
+  "fs_area_rh_supramarginal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_supramarginal.",
+    "Source": "FS7_APARC_SA rh_supramarginal"
+  },
+  "fs_area_rh_frontalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_frontalpole.",
+    "Source": "FS7_APARC_SA rh_frontalpole"
+  },
+  "fs_area_rh_temporalpole": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_temporalpole.",
+    "Source": "FS7_APARC_SA rh_temporalpole"
+  },
+  "fs_area_rh_transversetemporal": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_transversetemporal.",
+    "Source": "FS7_APARC_SA rh_transversetemporal"
+  },
+  "fs_area_rh_insula": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_insula.",
+    "Source": "FS7_APARC_SA rh_insula"
+  },
+  "fs_area_rh_whitesurfarea": {
+    "Description": "FreeSurfer 7 (PPMI) cortical surface area: rh_WhiteSurfArea.",
+    "Source": "FS7_APARC_SA rh_WhiteSurfArea"
+  },
+  "qc_cjv": {
+    "Description": "MRIQC image quality metric: cjv.",
+    "Source": "MRIQC cjv"
+  },
+  "qc_cnr": {
+    "Description": "MRIQC image quality metric: cnr.",
+    "Source": "MRIQC cnr"
+  },
+  "qc_efc": {
+    "Description": "MRIQC image quality metric: efc.",
+    "Source": "MRIQC efc"
+  },
+  "qc_fber": {
+    "Description": "MRIQC image quality metric: fber.",
+    "Source": "MRIQC fber"
+  },
+  "qc_rpve_csf": {
+    "Description": "MRIQC image quality metric: rpve_csf.",
+    "Source": "MRIQC rpve_csf"
+  },
+  "qc_rpve_gm": {
+    "Description": "MRIQC image quality metric: rpve_gm.",
+    "Source": "MRIQC rpve_gm"
+  },
+  "qc_rpve_wm": {
+    "Description": "MRIQC image quality metric: rpve_wm.",
+    "Source": "MRIQC rpve_wm"
+  },
+  "qc_fwhm_avg": {
+    "Description": "MRIQC image quality metric: fwhm_avg.",
+    "Source": "MRIQC fwhm_avg"
+  },
+  "qc_fwhm_x": {
+    "Description": "MRIQC image quality metric: fwhm_x.",
+    "Source": "MRIQC fwhm_x"
+  },
+  "qc_fwhm_y": {
+    "Description": "MRIQC image quality metric: fwhm_y.",
+    "Source": "MRIQC fwhm_y"
+  },
+  "qc_fwhm_z": {
+    "Description": "MRIQC image quality metric: fwhm_z.",
+    "Source": "MRIQC fwhm_z"
+  },
+  "qc_summary_bg_k": {
+    "Description": "MRIQC image quality metric: summary_bg_k.",
+    "Source": "MRIQC summary_bg_k"
+  },
+  "qc_summary_bg_mad": {
+    "Description": "MRIQC image quality metric: summary_bg_mad.",
+    "Source": "MRIQC summary_bg_mad"
+  },
+  "qc_summary_bg_mean": {
+    "Description": "MRIQC image quality metric: summary_bg_mean.",
+    "Source": "MRIQC summary_bg_mean"
+  },
+  "qc_summary_bg_median": {
+    "Description": "MRIQC image quality metric: summary_bg_median.",
+    "Source": "MRIQC summary_bg_median"
+  },
+  "qc_summary_bg_n": {
+    "Description": "MRIQC image quality metric: summary_bg_n.",
+    "Source": "MRIQC summary_bg_n"
+  },
+  "qc_summary_bg_p05": {
+    "Description": "MRIQC image quality metric: summary_bg_p05.",
+    "Source": "MRIQC summary_bg_p05"
+  },
+  "qc_summary_bg_p95": {
+    "Description": "MRIQC image quality metric: summary_bg_p95.",
+    "Source": "MRIQC summary_bg_p95"
+  },
+  "qc_summary_bg_stdv": {
+    "Description": "MRIQC image quality metric: summary_bg_stdv.",
+    "Source": "MRIQC summary_bg_stdv"
+  },
+  "qc_summary_csf_k": {
+    "Description": "MRIQC image quality metric: summary_csf_k.",
+    "Source": "MRIQC summary_csf_k"
+  },
+  "qc_summary_csf_mad": {
+    "Description": "MRIQC image quality metric: summary_csf_mad.",
+    "Source": "MRIQC summary_csf_mad"
+  },
+  "qc_summary_csf_mean": {
+    "Description": "MRIQC image quality metric: summary_csf_mean.",
+    "Source": "MRIQC summary_csf_mean"
+  },
+  "qc_summary_csf_median": {
+    "Description": "MRIQC image quality metric: summary_csf_median.",
+    "Source": "MRIQC summary_csf_median"
+  },
+  "qc_summary_csf_n": {
+    "Description": "MRIQC image quality metric: summary_csf_n.",
+    "Source": "MRIQC summary_csf_n"
+  },
+  "qc_summary_csf_p05": {
+    "Description": "MRIQC image quality metric: summary_csf_p05.",
+    "Source": "MRIQC summary_csf_p05"
+  },
+  "qc_summary_csf_p95": {
+    "Description": "MRIQC image quality metric: summary_csf_p95.",
+    "Source": "MRIQC summary_csf_p95"
+  },
+  "qc_summary_csf_stdv": {
+    "Description": "MRIQC image quality metric: summary_csf_stdv.",
+    "Source": "MRIQC summary_csf_stdv"
+  },
+  "qc_summary_gm_k": {
+    "Description": "MRIQC image quality metric: summary_gm_k.",
+    "Source": "MRIQC summary_gm_k"
+  },
+  "qc_summary_gm_mad": {
+    "Description": "MRIQC image quality metric: summary_gm_mad.",
+    "Source": "MRIQC summary_gm_mad"
+  },
+  "qc_summary_gm_mean": {
+    "Description": "MRIQC image quality metric: summary_gm_mean.",
+    "Source": "MRIQC summary_gm_mean"
+  },
+  "qc_summary_gm_median": {
+    "Description": "MRIQC image quality metric: summary_gm_median.",
+    "Source": "MRIQC summary_gm_median"
+  },
+  "qc_summary_gm_n": {
+    "Description": "MRIQC image quality metric: summary_gm_n.",
+    "Source": "MRIQC summary_gm_n"
+  },
+  "qc_summary_gm_p05": {
+    "Description": "MRIQC image quality metric: summary_gm_p05.",
+    "Source": "MRIQC summary_gm_p05"
+  },
+  "qc_summary_gm_p95": {
+    "Description": "MRIQC image quality metric: summary_gm_p95.",
+    "Source": "MRIQC summary_gm_p95"
+  },
+  "qc_summary_gm_stdv": {
+    "Description": "MRIQC image quality metric: summary_gm_stdv.",
+    "Source": "MRIQC summary_gm_stdv"
+  },
+  "qc_summary_wm_k": {
+    "Description": "MRIQC image quality metric: summary_wm_k.",
+    "Source": "MRIQC summary_wm_k"
+  },
+  "qc_summary_wm_mad": {
+    "Description": "MRIQC image quality metric: summary_wm_mad.",
+    "Source": "MRIQC summary_wm_mad"
+  },
+  "qc_summary_wm_mean": {
+    "Description": "MRIQC image quality metric: summary_wm_mean.",
+    "Source": "MRIQC summary_wm_mean"
+  },
+  "qc_summary_wm_median": {
+    "Description": "MRIQC image quality metric: summary_wm_median.",
+    "Source": "MRIQC summary_wm_median"
+  },
+  "qc_summary_wm_n": {
+    "Description": "MRIQC image quality metric: summary_wm_n.",
+    "Source": "MRIQC summary_wm_n"
+  },
+  "qc_summary_wm_p05": {
+    "Description": "MRIQC image quality metric: summary_wm_p05.",
+    "Source": "MRIQC summary_wm_p05"
+  },
+  "qc_summary_wm_p95": {
+    "Description": "MRIQC image quality metric: summary_wm_p95.",
+    "Source": "MRIQC summary_wm_p95"
+  },
+  "qc_summary_wm_stdv": {
+    "Description": "MRIQC image quality metric: summary_wm_stdv.",
+    "Source": "MRIQC summary_wm_stdv"
+  },
+  "qc_icvs_csf": {
+    "Description": "MRIQC image quality metric: icvs_csf.",
+    "Source": "MRIQC icvs_csf"
+  },
+  "qc_icvs_gm": {
+    "Description": "MRIQC image quality metric: icvs_gm.",
+    "Source": "MRIQC icvs_gm"
+  },
+  "qc_icvs_wm": {
+    "Description": "MRIQC image quality metric: icvs_wm.",
+    "Source": "MRIQC icvs_wm"
+  },
+  "qc_inu_med": {
+    "Description": "MRIQC image quality metric: inu_med.",
+    "Source": "MRIQC inu_med"
+  },
+  "qc_inu_range": {
+    "Description": "MRIQC image quality metric: inu_range.",
+    "Source": "MRIQC inu_range"
+  },
+  "qc_snr_csf": {
+    "Description": "MRIQC image quality metric: snr_csf.",
+    "Source": "MRIQC snr_csf"
+  },
+  "qc_snr_gm": {
+    "Description": "MRIQC image quality metric: snr_gm.",
+    "Source": "MRIQC snr_gm"
+  },
+  "qc_snr_total": {
+    "Description": "MRIQC image quality metric: snr_total.",
+    "Source": "MRIQC snr_total"
+  },
+  "qc_snr_wm": {
+    "Description": "MRIQC image quality metric: snr_wm.",
+    "Source": "MRIQC snr_wm"
+  },
+  "qc_snrd_csf": {
+    "Description": "MRIQC image quality metric: snrd_csf.",
+    "Source": "MRIQC snrd_csf"
+  },
+  "qc_snrd_gm": {
+    "Description": "MRIQC image quality metric: snrd_gm.",
+    "Source": "MRIQC snrd_gm"
+  },
+  "qc_snrd_total": {
+    "Description": "MRIQC image quality metric: snrd_total.",
+    "Source": "MRIQC snrd_total"
+  },
+  "qc_snrd_wm": {
+    "Description": "MRIQC image quality metric: snrd_wm.",
+    "Source": "MRIQC snrd_wm"
+  }
+}
