@@ -46,8 +46,6 @@ class Task:
     classes: list[str | bool] | None = None
     # Segmentation: the mask label values that make up the target region.
     label_values: list[int] | None = None
-    # Segmentation: also score lesion-wise (connected components), for small, many lesions.
-    lesion_metrics: bool = False
 
 
 TASKS: dict[str, Callable[..., Task]] = {}
@@ -831,7 +829,6 @@ def adni_microbleeds(subset: Subset = "dev") -> Task:
         ids=ids,
         folds=folds,
         label_values=[1],
-        lesion_metrics=True,
     )
 
 
