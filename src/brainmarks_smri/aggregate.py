@@ -65,6 +65,7 @@ SCORE_BY_TASK = {
     "fomo26_task4_nerve": score_ap_log_lift,
     "fomo26_task4_vessel": score_ap_log_lift,
     "ms3seg_lesion": score_ap_log_lift,
+    "adni_microbleeds": score_ap_log_lift,
 }
 
 
