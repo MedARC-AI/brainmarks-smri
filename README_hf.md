@@ -86,6 +86,7 @@ Each evaluation dataset has harmonized metadata tables, a fixed dev/test split, 
 | [SRPBS Open](https://bicr-resource.atr.jp/srpbsopen/) | 1,410 | T1w | schizophrenia, depression | register with the DecNef repository (or Synapse) | 17 GB |
 | [ADNI](https://adni.loni.usc.edu/) | 3,070 | T1w, FLAIR, longitudinal | diagnosis, conversion, cognition, amyloid and tau PET, CSF, plasma, FreeSurfer volumes | apply for ADNI data access (LONI IDA) | 65 GB |
 | [A4/LEARN](https://www.a4studydata.org/) | 1,773 | T1w, longitudinal | amyloid, tau PET, plasma pTau217, cognition (PACC), treatment arm | apply for A4 data access (LONI IDA) | 43 GB |
+| [PPMI](https://www.ppmi-info.org/) | 3,493 | T1w | Parkinson's diagnosis, prodromal conversion, DaTscan SPECT, clinical scales, CSF α-synuclein SAA | apply for PPMI data access (LONI IDA) | 39 GB |
 
 Each dataset folder's `README.md` has its source, version, license, citation, and split details.
 

@@ -270,6 +270,13 @@ def openbhb(modality: str = "T1w", **kwargs) -> BrainDataset:
 
 
 @register_dataset
+def ppmi(modality: str = "T1w", **kwargs) -> BrainDataset:
+    """PPMI: Parkinson's disease, prodromal conversion, DaTscan SBR, baseline T1w. Built on the
+    user side."""
+    return BrainDataset("ppmi", modality, **kwargs)
+
+
+@register_dataset
 def soop(modality: str = "DWI", **kwargs) -> BrainDataset:
     """SOOP: stroke lesion segmentation (masks on the DWI/ADC grid), discharge mRS, NIHSS. FLAIR,
     DWI, ADC are not co-registered (head motion), so each image has its own derivatives."""
