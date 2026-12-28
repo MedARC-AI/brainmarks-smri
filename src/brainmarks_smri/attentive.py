@@ -64,8 +64,8 @@ def fit_attentive_probe(
     class_weights: Tensor | None = None,
     embed_dim: int = 512,
     batch_size: int = 64,
-    total_steps: int = 1000,
-    warmup_steps: int = 100,
+    total_steps: int = 500,
+    warmup_steps: int = 50,
     min_lr: float = 0.0,
     clip_grad: float = 1.0,
     seed: int = 0,
@@ -91,12 +91,15 @@ def fit_attentive_probe(
             {"params": decay, "base_lr": learning_rate, "weight_decay": weight_decay}
         )
         param_groups.append({"params": no_decay, "base_lr": learning_rate, "weight_decay": 0.0})
-    optimizer = torch.optim.AdamW(param_groups, lr=0.0)
+    optimizer = torch.optim.AdamW(param_groups, lr=0.0, fused=use_amp)
+    # same compiled code for every fit; eager on CPU
+    compute_losses = torch.compile(grid_losses) if use_amp else grid_losses
 
     n_samples = len(features)
     batch_size = min(batch_size, n_samples)
-    generator = torch.Generator().manual_seed(seed)
-    order = torch.randperm(n_samples, generator=generator)
+    # on the device, so that batches need no host sync
+    generator = torch.Generator(device=device).manual_seed(seed)
+    order = torch.randperm(n_samples, generator=generator, device=device)
     position = 0
     for step in range(total_steps):
         # linear warmup, then cosine decay to min_lr
@@ -110,17 +113,12 @@ def fit_attentive_probe(
 
         # epochs of shuffled batches
         if position + batch_size > n_samples:
-            order = torch.randperm(n_samples, generator=generator)
+            order = torch.randperm(n_samples, generator=generator, device=device)
             position = 0
-        batch_ids = order[position : position + batch_size].to(device)
+        batch_ids = order[position : position + batch_size]
         position += batch_size
-        batch_features = features[batch_ids]
-        batch_targets = targets[batch_ids]
-
-        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_amp):
-            outputs = [head(batch_features) for head in heads]
-        losses = torch.stack(
-            [head_loss(output.float(), batch_targets, loss, class_weights) for output in outputs]
+        losses = compute_losses(
+            heads, features[batch_ids], targets[batch_ids], loss, class_weights, use_amp
         )
         # heads have separate parameters, so the sum trains each on its own loss
         losses.sum().backward()
@@ -138,6 +136,22 @@ def fit_attentive_probe(
     for head in heads:
         head.eval()
     return heads
+
+
+def grid_losses(
+    heads: list[AttentivePoolHead],
+    features: Tensor,
+    targets: Tensor,
+    loss: str,
+    class_weights: Tensor | None,
+    use_amp: bool,
+) -> Tensor:
+    """(n_heads,) losses of the heads on one batch."""
+    with torch.autocast(features.device.type, dtype=torch.bfloat16, enabled=use_amp):
+        outputs = [head(features) for head in heads]
+    return torch.stack(
+        [head_loss(output.float(), targets, loss, class_weights) for output in outputs]
+    )
 
 
 def head_loss(
@@ -199,8 +213,8 @@ class AttentiveProbeCV:
         refit: bool = True,
         embed_dim: int = 512,
         batch_size: int = 64,
-        total_steps: int = 1000,
-        warmup_steps: int = 100,
+        total_steps: int = 500,
+        warmup_steps: int = 50,
         min_lr: float = 0.0,
         seed: int = 0,
     ):
