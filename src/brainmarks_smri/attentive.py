@@ -201,7 +201,7 @@ class AttentiveProbeCV:
 
     def __init__(
         self,
-        learning_rates: tuple[float, ...] = tuple(np.logspace(-6, -1, 16)),
+        learning_rates: tuple[float, ...] = tuple(np.logspace(-6, -2, 13)),
         weight_decays: tuple[float, ...] = (0.05,),
         cv: BaseCrossValidator | BaseShuffleSplit = GroupKFold(n_splits=5),
         refit: bool = True,

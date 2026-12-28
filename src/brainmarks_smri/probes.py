@@ -39,7 +39,7 @@ LOGISTIC_CS = np.logspace(-4, 4, 9)
 RIDGE_ALPHAS = np.logspace(-2, 6, 9)
 SEGMENTATION_ALPHAS = (1e1, 1e2, 1e3, 1e4, 1e5)
 SEGMENTATION_THRESHOLDS = torch.logspace(-3, -0.1, 30)
-ATTENTIVE_LEARNING_RATES = np.logspace(-6, -1, 16)
+ATTENTIVE_LEARNING_RATES = np.logspace(-6, -2, 13)
 ATTENTIVE_WEIGHT_DECAYS = (0.05,)
 # fraction of training participants held out to tune the segmentation penalty and threshold
 HOLDOUT_FRACTION = 0.2
