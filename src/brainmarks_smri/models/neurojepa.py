@@ -22,7 +22,13 @@ from monai.data import MetaTensor
 from neurojepa.utils.init_utils import load_backbone_from_hf
 from torch import Tensor
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import (
+    EmbeddingOutput,
+    ImageInput,
+    capture_block_outputs,
+    register_model,
+    resolve_depth,
+)
 
 REPO_ID = "NYUMedML/Neuro-JEPA"
 REVISION = "f55b154091aa7ac5ca23632918e216cd92d9f2cb"
@@ -46,10 +52,17 @@ class NeuroJEPA(nn.Module):
     embed_dim = 768
     patch_size = PATCH_SIZE
 
-    def __init__(self, backbone: nn.Module):
+    def __init__(
+        self,
+        backbone: nn.Module,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
+    ):
         super().__init__()
         self.backbone = backbone
         self.backbone.out_layers = None  # the last block only, whatever the checkpoint config says
+        self.global_depth = resolve_depth(global_depth, len(backbone.blocks))
+        self.dense_depth = resolve_depth(dense_depth, len(backbone.blocks))
         self.preprocess = upstream_transform()
         self.requires_grad_(False)
         self.eval()
@@ -87,21 +100,27 @@ class NeuroJEPA(nn.Module):
         with torch.autocast(
             self.device.type, dtype=torch.bfloat16, enabled=self.device.type == "cuda"
         ):
-            tokens, _moe_scores = self.backbone(batch)
-        tokens = tokens.float()  # (B, 576, 768)
+            depths = (self.global_depth, self.dense_depth)
+            with capture_block_outputs(self.backbone.blocks, depths) as block_outputs:
+                tokens, _moe_scores = self.backbone(batch)
+            # each block returns (tokens, moe_scores)
+            features = {depth: self.backbone.norm(x) for depth, (x, _) in block_outputs.items()}
+            features[len(self.backbone.blocks)] = tokens
+        global_tokens = features[self.global_depth].float()  # (B, 576, 768)
+        dense_tokens = features[self.dense_depth].float()
 
         grid = tuple(size // patch for size, patch in zip(IMG_SIZE, PATCH_SIZE))
         outputs = []
-        for sample_tokens, affine in zip(tokens, affines):
+        for sample_global, sample_dense, affine in zip(global_tokens, dense_tokens, affines):
             output = EmbeddingOutput(
-                global_embedding=sample_tokens.mean(0),
+                global_embedding=sample_global.mean(0),
                 dense_embedding=None,
                 dense_affine=None,
                 dense_mask=None,
             )
             if return_dense:
                 # PatchEmbed3D flattens the conv output in C order, so tokens are (x y z) ordered
-                output["dense_embedding"] = sample_tokens.reshape(*grid, self.embed_dim)
+                output["dense_embedding"] = sample_dense.reshape(*grid, self.embed_dim)
                 output["dense_affine"] = affine
             outputs.append(output)
         return outputs
@@ -139,10 +158,16 @@ class NeuroJEPA(nn.Module):
 
 
 @register_model
-def neurojepa(checkpoint: str | Path = REPO_ID, revision: str = REVISION) -> NeuroJEPA:
+def neurojepa(
+    checkpoint: str | Path = REPO_ID,
+    revision: str = REVISION,
+    global_depth: int | float | None = None,
+    dense_depth: int | float | None = None,
+) -> NeuroJEPA:
     """Load with upstream `load_backbone_from_hf`, from an HF repo (gated; `HF_TOKEN`) or a local
     dir with `config.json`."""
-    return NeuroJEPA(load_backbone_from_hf(str(checkpoint), device="cpu", revision=revision))
+    backbone = load_backbone_from_hf(str(checkpoint), device="cpu", revision=revision)
+    return NeuroJEPA(backbone, global_depth=global_depth, dense_depth=dense_depth)
 
 
 def upstream_transform() -> transforms.Compose:

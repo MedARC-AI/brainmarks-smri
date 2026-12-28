@@ -117,8 +117,18 @@ def test_forward_embeddings(model: VoCo):
         )
 
 
-def test_dense_stage(model: VoCo):
-    stage_model = VoCo(model.encoder, dense_stage=1)
+def test_global_depth(model: VoCo):
+    depth_model = VoCo(model.encoder, global_depth=3)
+    assert depth_model.embed_dim == 96
+    sample = model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample])[0]
+    with torch.inference_mode():
+        stages = model.encoder(sample["volume"][None, None])
+    torch.testing.assert_close(output["global_embedding"], stages[2][0].mean((1, 2, 3)))
+
+
+def test_dense_depth(model: VoCo):
+    stage_model = VoCo(model.encoder, dense_depth=2)
     assert stage_model.patch_size == (2, 2, 2)
     # encoder2 is a conv block on the patch embedding, so a bright cube shows up where it is
     volume = torch.zeros(IMG_SIZE)

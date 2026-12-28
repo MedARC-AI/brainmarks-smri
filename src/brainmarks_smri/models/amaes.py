@@ -7,7 +7,7 @@ the brain-mask centroid (else on `data > data.mean()`), zero padded as upstream.
 ignored. A 160 mm crop keeps ~99% of the brain (97.5% worst over 26 masks; it clips the frontal
 pole and cerebellum of long heads).
 
-Global: mean of the last stage (320 ch, stride 32). Dense: stage `dense_stage` (default 3: 256 ch,
+Global: mean of the last stage (320 ch, stride 32). Dense: stage `dense_depth` (default 4: 256 ch,
 stride 8, a 20^3 grid).
 
 Upstream builds the encoder with gardening_tools; it is the same network as the ResEnc-L of
@@ -26,7 +26,7 @@ from huggingface_hub import hf_hub_download
 from nibabel.affines import apply_affine
 from scipy import ndimage
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model, resolve_depth
 
 REPO_ID = "FOMO-MRI/AMAES_resenc_b_fomo300k"
 REVISION = "75cb10b89a9855377aa29e1da53b66dade7f9229"
@@ -59,13 +59,19 @@ def resenc_b_encoder(n_blocks_per_stage: tuple[int, ...] = (1, 3, 4, 6, 6, 6)) -
 
 class AMAES(nn.Module):
     name = "amaes"
-    embed_dim = STAGE_CHANNELS[-1]
 
-    def __init__(self, encoder: ResidualEncoder, dense_stage: int = 3):
+    def __init__(
+        self,
+        encoder: ResidualEncoder,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = 4,
+    ):
         super().__init__()
         self.encoder = encoder
-        self.dense_stage = dense_stage
-        self.patch_size = (STAGE_STRIDES[dense_stage],) * 3
+        self.global_depth = resolve_depth(global_depth, len(STAGE_CHANNELS))
+        self.dense_depth = resolve_depth(dense_depth, len(STAGE_CHANNELS))
+        self.embed_dim = STAGE_CHANNELS[self.global_depth - 1]
+        self.patch_size = (STAGE_STRIDES[self.dense_depth - 1],) * 3
         self.requires_grad_(False)
         self.eval()
 
@@ -129,7 +135,7 @@ class AMAES(nn.Module):
             self.device.type, dtype=torch.bfloat16, enabled=self.device.type == "cuda"
         ):
             stages = self.encoder(volumes)  # (B, C, X, Y, Z) per stage
-        global_embeddings = stages[-1].float().mean((2, 3, 4))
+        global_embeddings = stages[self.global_depth - 1].float().mean((2, 3, 4))
 
         outputs = []
         for index, sample in enumerate(samples):
@@ -140,7 +146,7 @@ class AMAES(nn.Module):
                 dense_mask=None,
             )
             if return_dense:
-                dense = stages[self.dense_stage][index].float()
+                dense = stages[self.dense_depth - 1][index].float()
                 output["dense_embedding"] = dense.permute(1, 2, 3, 0)
                 output["dense_affine"] = sample["input_affine"]
             outputs.append(output)
@@ -148,7 +154,12 @@ class AMAES(nn.Module):
 
 
 @register_model
-def amaes(checkpoint: str = CHECKPOINT, revision: str = REVISION, dense_stage: int = 3) -> AMAES:
+def amaes(
+    checkpoint: str = CHECKPOINT,
+    revision: str = REVISION,
+    global_depth: int | float | None = None,
+    dense_depth: int | float | None = 4,
+) -> AMAES:
     """Load the encoder from the Lightning checkpoint on the HF hub (public)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)
     state = torch.load(path, map_location="cpu", weights_only=True, mmap=True)["state_dict"]
@@ -162,4 +173,4 @@ def amaes(checkpoint: str = CHECKPOINT, revision: str = REVISION, dense_stage: i
     }
     encoder = resenc_b_encoder()
     encoder.load_state_dict(state)
-    return AMAES(encoder, dense_stage=dense_stage)
+    return AMAES(encoder, global_depth=global_depth, dense_depth=dense_depth)

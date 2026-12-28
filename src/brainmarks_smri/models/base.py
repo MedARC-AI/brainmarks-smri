@@ -1,6 +1,7 @@
 """Model contract."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from typing import Any, NotRequired, TypedDict
 
 import numpy as np
@@ -27,6 +28,10 @@ class Model(nn.Module):
 
     The dense grid is the model's input voxel grid cut into `patch_size` blocks, so the input
     grid has shape `(X, Y, Z) * patch_size` and `dense_affine` maps its voxels to world mm.
+
+    Built-in models take `global_depth` and `dense_depth` kwargs: the number of blocks (ViTs) or
+    stages (CNNs) to read features from, or a float fraction of them. ViT features at any depth go
+    through the final norm.
     """
 
     name: str
@@ -49,6 +54,38 @@ class Model(nn.Module):
         amp and dtype.
         """
         raise NotImplementedError
+
+
+def resolve_depth(depth: int | float | None, num_layers: int) -> int:
+    """A depth in 1..num_layers: None is the last layer, a float a fraction of them, rounded."""
+    if depth is None:
+        return num_layers
+    if isinstance(depth, float):
+        depth = max(round(depth * num_layers), 1)
+    if not 1 <= depth <= num_layers:
+        raise ValueError(f"depth {depth} out of range 1..{num_layers}")
+    return depth
+
+
+@contextmanager
+def capture_block_outputs(blocks: nn.ModuleList, depths: Iterable[int]) -> Iterator[dict[int, Any]]:
+    """Collect the output of `blocks[depth - 1]` for each depth before the last block.
+
+    The last block's output is left to the caller, who reads it from the model's own output.
+    """
+    outputs = {}
+    handles = []
+    for depth in set(depths) - {len(blocks)}:
+
+        def hook(module: nn.Module, inputs: Any, output: Any, depth: int = depth) -> None:
+            outputs[depth] = output
+
+        handles.append(blocks[depth - 1].register_forward_hook(hook))
+    try:
+        yield outputs
+    finally:
+        for handle in handles:
+            handle.remove()
 
 
 MODELS: dict[str, Callable[..., Model]] = {}

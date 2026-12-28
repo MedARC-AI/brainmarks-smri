@@ -26,7 +26,13 @@ from nibabel.affines import apply_affine
 from scipy import ndimage
 from timm.layers import RotaryEmbeddingCat
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import (
+    EmbeddingOutput,
+    ImageInput,
+    capture_block_outputs,
+    register_model,
+    resolve_depth,
+)
 
 REPO_ID = "MIC-DKFZ/nnFoundationViT"
 REVISION = "c691f2115140458ec64017712eb8ebbc8dde6ae4"
@@ -56,8 +62,12 @@ class NNFoundationViT(nn.Module):
         depth: int = DEPTH,
         img_size: tuple[int, int, int] = IMG_SIZE,
         max_batch_size: int = 8,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
     ):
         super().__init__()
+        self.global_depth = resolve_depth(global_depth, depth)
+        self.dense_depth = resolve_depth(dense_depth, depth)
         self.img_size = img_size
         self.grid_size = tuple(size // patch for size, patch in zip(img_size, PATCH_SIZE))
         self.max_batch_size = max_batch_size
@@ -144,18 +154,23 @@ class NNFoundationViT(nn.Module):
             ):
                 patches = self.down_projection(volumes)
                 tokens = rearrange(patches, "b c x y z -> b (x y z) c")
-                tokens, _ = self.eva(tokens)
-            tokens = tokens.float()  # (B, 13824, 1056)
+                depths = (self.global_depth, self.dense_depth)
+                with capture_block_outputs(self.eva.blocks, depths) as block_outputs:
+                    tokens, _ = self.eva(tokens)
+                features = {depth: self.eva.norm(x) for depth, x in block_outputs.items()}
+                features[len(self.eva.blocks)] = tokens
+            global_tokens = features[self.global_depth].float()  # (B, 13824, 1056)
+            dense_tokens = features[self.dense_depth].float()
 
-            for sample, sample_tokens in zip(chunk, tokens):
+            for sample, sample_global, sample_dense in zip(chunk, global_tokens, dense_tokens):
                 output = EmbeddingOutput(
-                    global_embedding=sample_tokens.mean(0),
+                    global_embedding=sample_global.mean(0),
                     dense_embedding=None,
                     dense_affine=None,
                     dense_mask=None,
                 )
                 if return_dense:
-                    output["dense_embedding"] = sample_tokens.reshape(*self.grid_size, EMBED_DIM)
+                    output["dense_embedding"] = sample_dense.reshape(*self.grid_size, EMBED_DIM)
                     output["dense_affine"] = sample["input_affine"]
                 outputs.append(output)
         return outputs
@@ -163,7 +178,11 @@ class NNFoundationViT(nn.Module):
 
 @register_model
 def nnfoundation_vit(
-    checkpoint: str = CHECKPOINT, revision: str = REVISION, max_batch_size: int = 8
+    checkpoint: str = CHECKPOINT,
+    revision: str = REVISION,
+    max_batch_size: int = 8,
+    global_depth: int | float | None = None,
+    dense_depth: int | float | None = None,
 ) -> NNFoundationViT:
     """Load the MAE encoder from the HF hub (public)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)
@@ -171,6 +190,8 @@ def nnfoundation_vit(
     state = {
         key: value for key, value in state.items() if key.startswith(("down_projection.", "eva."))
     }
-    model = NNFoundationViT(max_batch_size=max_batch_size)
+    model = NNFoundationViT(
+        max_batch_size=max_batch_size, global_depth=global_depth, dense_depth=dense_depth
+    )
     model.load_state_dict(state)
     return model

@@ -7,7 +7,7 @@ SimpleITK without reorienting; we reorient to RAS. We resample with trilinear in
 (nnU-Net uses third-order splines).
 The model input is a 160^3 crop centred on the brain (mask centroid, else `data > data.mean()`),
 zero padded. The global embedding concatenates the means of all 6 stage outputs, as the SimCLR
-projection head does (1120 dims). The dense embedding is one stage's output, by default stage 3
+projection head does (1120 dims). The dense embedding is one stage's output, by default stage 4
 (stride 8, 256 channels).
 """
 
@@ -23,7 +23,7 @@ from huggingface_hub import hf_hub_download
 from nibabel.affines import apply_affine
 from scipy import ndimage
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model, resolve_depth
 
 REPO_ID = "MIC-DKFZ/ResEncL-OpenMind-SimCLR"
 REVISION = "f82b7420d77d558ae9a9d44ed8aa63da3d8c69ff"
@@ -56,13 +56,23 @@ def resenc_l_encoder(n_blocks_per_stage: tuple[int, ...] = (1, 3, 4, 6, 6, 6)) -
 
 class OpenMindSimCLR(nn.Module):
     name = "openmind_simclr"
-    embed_dim = sum(STAGE_CHANNELS)
 
-    def __init__(self, encoder: ResidualEncoder, dense_stage: int = 3):
+    def __init__(
+        self,
+        encoder: ResidualEncoder,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = 4,
+    ):
         super().__init__()
         self.encoder = encoder
-        self.dense_stage = dense_stage
-        self.patch_size = (STAGE_STRIDES[dense_stage],) * 3
+        # None: concatenate all stages
+        self.global_depth = None
+        self.embed_dim = sum(STAGE_CHANNELS)
+        if global_depth is not None:
+            self.global_depth = resolve_depth(global_depth, len(STAGE_CHANNELS))
+            self.embed_dim = STAGE_CHANNELS[self.global_depth - 1]
+        self.dense_depth = resolve_depth(dense_depth, len(STAGE_CHANNELS))
+        self.patch_size = (STAGE_STRIDES[self.dense_depth - 1],) * 3
         self.requires_grad_(False)
         self.eval()
 
@@ -134,7 +144,13 @@ class OpenMindSimCLR(nn.Module):
             self.device.type, dtype=torch.bfloat16, enabled=self.device.type == "cuda"
         ):
             stages = self.encoder(volumes)  # (B, C, X, Y, Z) per stage
-        global_embeddings = torch.cat([stage.float().mean((2, 3, 4)) for stage in stages], dim=1)
+        if self.global_depth is None:
+            global_stages = stages
+        else:
+            global_stages = [stages[self.global_depth - 1]]
+        global_embeddings = torch.cat(
+            [stage.float().mean((2, 3, 4)) for stage in global_stages], dim=1
+        )
 
         outputs = []
         for index, sample in enumerate(samples):
@@ -145,7 +161,7 @@ class OpenMindSimCLR(nn.Module):
                 dense_mask=None,
             )
             if return_dense:
-                dense = stages[self.dense_stage][index].float()
+                dense = stages[self.dense_depth - 1][index].float()
                 output["dense_embedding"] = dense.permute(1, 2, 3, 0)
                 output["dense_affine"] = sample["input_affine"]
             outputs.append(output)
@@ -154,7 +170,10 @@ class OpenMindSimCLR(nn.Module):
 
 @register_model
 def openmind_simclr(
-    checkpoint: str = CHECKPOINT, revision: str = REVISION, dense_stage: int = 3
+    checkpoint: str = CHECKPOINT,
+    revision: str = REVISION,
+    global_depth: int | float | None = None,
+    dense_depth: int | float | None = 4,
 ) -> OpenMindSimCLR:
     """Load the encoder from the nnssl checkpoint on the HF hub (public); drop the SimCLR head."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)
@@ -166,4 +185,4 @@ def openmind_simclr(
     }
     encoder = resenc_l_encoder()
     encoder.load_state_dict(state)
-    return OpenMindSimCLR(encoder, dense_stage=dense_stage)
+    return OpenMindSimCLR(encoder, global_depth=global_depth, dense_depth=dense_depth)

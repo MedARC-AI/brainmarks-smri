@@ -121,6 +121,22 @@ def test_forward_embeddings(model: BrainIAC):
         )
 
 
+def test_depth_matches_truncated(model: BrainIAC):
+    import copy
+
+    depth_model = copy.deepcopy(model)
+    depth_model.global_depth = 4
+    depth_model.dense_depth = 6
+    sample = model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample], return_dense=True)[0]
+    for depth, key in [(4, "global_embedding"), (6, "dense_embedding")]:
+        truncated = copy.deepcopy(model)
+        truncated.backbone.blocks = truncated.backbone.blocks[:depth]
+        truncated.global_depth = truncated.dense_depth = depth
+        expected = truncated.forward_embeddings([sample], return_dense=True)[0]
+        torch.testing.assert_close(output[key], expected[key])
+
+
 @pytest.mark.skipif(
     "BRAINMARKS_SMRI_CACHE" not in os.environ, reason="downloads a 362 MB checkpoint to the cache"
 )

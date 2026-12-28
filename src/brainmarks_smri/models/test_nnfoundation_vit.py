@@ -134,6 +134,21 @@ def test_dense_placement(shallow_model: NNFoundationViT):
     assert shallow_model.forward_embeddings([sample])[0]["dense_embedding"] is None
 
 
+def test_depth_matches_truncated(small_model: NNFoundationViT):
+    # depth 1 of 2 blocks == the same weights with the second block dropped
+    depth_model = NNFoundationViT(depth=2, img_size=(32, 48, 24), global_depth=1, dense_depth=0.5)
+    depth_model.load_state_dict(small_model.state_dict())
+    truncated = NNFoundationViT(depth=1, img_size=(32, 48, 24))
+    truncated.load_state_dict(small_model.state_dict(), strict=False)
+    sample = small_model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample], return_dense=True)[0]
+    expected = truncated.forward_embeddings([sample], return_dense=True)[0]
+    torch.testing.assert_close(output["global_embedding"], expected["global_embedding"])
+    torch.testing.assert_close(output["dense_embedding"], expected["dense_embedding"])
+    default = small_model.forward_embeddings([sample])[0]
+    assert not torch.allclose(output["global_embedding"], default["global_embedding"])
+
+
 def test_batched_matches_alone(small_model: NNFoundationViT):
     samples = [
         small_model.transform({"image": make_head(zooms)})

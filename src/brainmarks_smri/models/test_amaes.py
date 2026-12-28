@@ -112,6 +112,18 @@ def test_forward_embeddings(model: AMAES):
         torch.testing.assert_close(alone["global_embedding"], output["global_embedding"])
 
 
+def test_depths(model: AMAES):
+    depth_model = AMAES(model.encoder, global_depth=3, dense_depth=2)
+    assert depth_model.embed_dim == 128
+    assert depth_model.patch_size == (2, 2, 2)
+    sample = model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample], return_dense=True)[0]
+    with torch.inference_mode():
+        stages = model.encoder(sample["volume"][None, None])
+    torch.testing.assert_close(output["global_embedding"], stages[2][0].mean((1, 2, 3)))
+    torch.testing.assert_close(output["dense_embedding"], stages[1][0].permute(1, 2, 3, 0))
+
+
 def test_pretrained_keys():
     model = amaes()  # strict load of every encoder key
     assert sum(param.numel() for param in model.parameters()) == pytest.approx(90.3e6, rel=0.01)

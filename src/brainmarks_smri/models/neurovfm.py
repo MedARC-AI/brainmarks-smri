@@ -18,10 +18,17 @@ import torch.nn as nn
 from huggingface_hub import snapshot_download
 from neurovfm.data.preprocess import prepare_for_inference, tokenize_volume
 from neurovfm.data.utils import preprocess_image
+from neurovfm.models.vit import RMSNorm, layer_norm_fn
 from neurovfm.pipelines.encoder import load_encoder
 from neurovfm.systems.utils import NormalizationModule
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import (
+    EmbeddingOutput,
+    ImageInput,
+    capture_block_outputs,
+    register_model,
+    resolve_depth,
+)
 
 REPO_ID = "mlinslab/neurovfm-encoder"
 REVISION = "d5194fc70a162185f8ef062e362bd522a35312a9"
@@ -39,10 +46,18 @@ class NeuroVFM(nn.Module):
     embed_dim = 768
     patch_size = PATCH_SIZE
 
-    def __init__(self, backbone: nn.Module, norm_module: NormalizationModule):
+    def __init__(
+        self,
+        backbone: nn.Module,
+        norm_module: NormalizationModule,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
+    ):
         super().__init__()
         self.backbone = backbone
         self.norm_module = norm_module
+        self.global_depth = resolve_depth(global_depth, len(backbone.blocks))
+        self.dense_depth = resolve_depth(dense_depth, len(backbone.blocks))
         self.requires_grad_(False)
         self.eval()
 
@@ -91,15 +106,39 @@ class NeuroVFM(nn.Module):
 
         # Upstream builds the attention projections in bf16 and always runs under bf16 autocast
         with torch.autocast(self.device.type, dtype=torch.bfloat16):
-            embeddings = self.backbone(
-                tokens, coords, cu_seqlens=cu_seqlens, max_seqlen=max(lengths), use_flash_attn=False
-            )
-        embeddings = embeddings.float()  # (N_total, 768), sequences packed back to back
+            depths = (self.global_depth, self.dense_depth)
+            with capture_block_outputs(self.backbone.blocks, depths) as block_outputs:
+                embeddings = self.backbone(
+                    tokens,
+                    coords,
+                    cu_seqlens=cu_seqlens,
+                    max_seqlen=max(lengths),
+                    use_flash_attn=False,
+                )
+            # blocks keep the residual stream apart; the final norm adds it, as upstream
+            norm = self.backbone.norm
+            features = {}
+            for depth, (hidden_states, residual, _) in block_outputs.items():
+                features[depth] = layer_norm_fn(
+                    hidden_states,
+                    norm.weight,
+                    norm.bias,
+                    residual=residual,
+                    eps=norm.eps,
+                    prenorm=False,
+                    is_rms_norm=isinstance(norm, RMSNorm),
+                )
+            features[len(self.backbone.blocks)] = embeddings
+        # (N_total, 768), sequences packed back to back
+        global_embeddings = features[self.global_depth].float().split(lengths)
+        dense_embeddings = features[self.dense_depth].float().split(lengths)
 
         outputs = []
-        for sample, sample_embeddings in zip(samples, embeddings.split(lengths)):
+        for sample, sample_global, sample_dense in zip(
+            samples, global_embeddings, dense_embeddings
+        ):
             output = EmbeddingOutput(
-                global_embedding=sample_embeddings.mean(0),
+                global_embedding=sample_global.mean(0),
                 dense_embedding=None,
                 dense_affine=None,
                 dense_mask=None,
@@ -107,8 +146,8 @@ class NeuroVFM(nn.Module):
             if return_dense:
                 grid_shape = sample["grid_shape"]
                 depth_index, height_index, width_index = sample["coords"].to(self.device).unbind(1)
-                dense = sample_embeddings.new_zeros(*grid_shape, self.embed_dim)
-                dense[depth_index, height_index, width_index] = sample_embeddings
+                dense = sample_dense.new_zeros(*grid_shape, self.embed_dim)
+                dense[depth_index, height_index, width_index] = sample_dense
                 mask = torch.zeros(grid_shape, dtype=torch.bool, device=self.device)
                 mask[depth_index, height_index, width_index] = True
                 output["dense_embedding"] = dense
@@ -119,12 +158,19 @@ class NeuroVFM(nn.Module):
 
 
 @register_model
-def neurovfm(checkpoint: str | Path = REPO_ID, revision: str = REVISION) -> NeuroVFM:
+def neurovfm(
+    checkpoint: str | Path = REPO_ID,
+    revision: str = REVISION,
+    global_depth: int | float | None = None,
+    dense_depth: int | float | None = None,
+) -> NeuroVFM:
     """Load with upstream `load_encoder`, from a local dir or an HF repo (gated; `HF_TOKEN`)."""
     if not Path(checkpoint).is_dir():
         checkpoint = snapshot_download(str(checkpoint), revision=revision)
     pipeline, _ = load_encoder(str(checkpoint), device="cpu")
-    return NeuroVFM(pipeline.model, pipeline.norm_module)
+    return NeuroVFM(
+        pipeline.model, pipeline.norm_module, global_depth=global_depth, dense_depth=dense_depth
+    )
 
 
 def nifti_to_sitk(image: nib.Nifti1Image) -> sitk.Image:

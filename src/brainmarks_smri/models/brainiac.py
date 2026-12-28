@@ -26,7 +26,7 @@ from monai import transforms
 from monai.networks.nets import ViT
 from scipy import ndimage
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model, resolve_depth
 
 CACHE_DIR = Path(os.getenv("BRAINMARKS_SMRI_CACHE", platformdirs.user_cache_dir("brainmarks_smri")))
 
@@ -72,9 +72,16 @@ class BrainIAC(nn.Module):
     embed_dim = 768
     patch_size = PATCH_SIZE
 
-    def __init__(self, backbone: ViT):
+    def __init__(
+        self,
+        backbone: ViT,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
+    ):
         super().__init__()
         self.backbone = backbone
+        self.global_depth = resolve_depth(global_depth, len(backbone.blocks))
+        self.dense_depth = resolve_depth(dense_depth, len(backbone.blocks))
         self.requires_grad_(False)
         self.eval()
 
@@ -121,27 +128,40 @@ class BrainIAC(nn.Module):
         self, samples: list[dict[str, Any]], return_dense: bool = False
     ) -> list[EmbeddingOutput]:
         batch = torch.stack([sample["volume"] for sample in samples]).to(self.device)
-        tokens, _hidden_states = self.backbone(batch)  # (B, 216, 768), after the final norm
+        # (B, 216, 768) after the final norm, and each block's output before it
+        tokens, block_outputs = self.backbone(batch)
+        num_blocks = len(self.backbone.blocks)
+        features = {
+            depth: self.backbone.norm(block_outputs[depth - 1])
+            for depth in {self.global_depth, self.dense_depth} - {num_blocks}
+        }
+        features[num_blocks] = tokens
 
         grid = tuple(size // patch for size, patch in zip(IMG_SIZE, PATCH_SIZE))
         outputs = []
-        for sample, sample_tokens in zip(samples, tokens):
+        for sample, sample_global, sample_dense in zip(
+            samples, features[self.global_depth], features[self.dense_depth]
+        ):
             output = EmbeddingOutput(
-                global_embedding=sample_tokens.mean(0),
+                global_embedding=sample_global.mean(0),
                 dense_embedding=None,
                 dense_affine=None,
                 dense_mask=None,
             )
             if return_dense:
                 # the conv patch embedding flattens in C order, so tokens are (x y z) ordered
-                output["dense_embedding"] = sample_tokens.reshape(*grid, self.embed_dim)
+                output["dense_embedding"] = sample_dense.reshape(*grid, self.embed_dim)
                 output["dense_affine"] = sample["input_affine"]
             outputs.append(output)
         return outputs
 
 
 @register_model
-def brainiac(checkpoint: str | Path | None = None) -> BrainIAC:
+def brainiac(
+    checkpoint: str | Path | None = None,
+    global_depth: int | float | None = None,
+    dense_depth: int | float | None = None,
+) -> BrainIAC:
     """Load the upstream `BrainIAC.ckpt` (Lightning checkpoint). Downloaded from their Dropbox
     into `CACHE_DIR` if not given."""
     if checkpoint is None:
@@ -174,7 +194,7 @@ def brainiac(checkpoint: str | Path | None = None) -> BrainIAC:
     missing = [key for key in missing if ".norm_cross_attn." not in key]
     if missing or unexpected:
         raise RuntimeError(f"missing keys {missing}, unexpected keys {unexpected}")
-    return BrainIAC(backbone)
+    return BrainIAC(backbone, global_depth=global_depth, dense_depth=dense_depth)
 
 
 def rigid_template_to_image(image_to_template: np.ndarray) -> np.ndarray:
