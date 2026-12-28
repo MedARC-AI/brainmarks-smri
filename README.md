@@ -36,7 +36,7 @@ uv run --all-extras python -m brainmarks_smri neurojepa core
 uv run --all-extras python -m brainmarks_smri neurojepa ixi_age abide_diagnosis
 ```
 
-The results go to `output/<model>/<task>.json`. This file has the metrics with bootstrap confidence intervals, and the prediction for each sample. Default settings are in [`config/default.yaml`](src/brainmarks_smri/config/default.yaml). You can change them on the command line, e.g. `--overrides num_workers=8`.
+The results go to `output/<model>/<task>.json`. This file has the metrics with bootstrap confidence intervals, and the prediction for each sample. Default settings are in [`config/default.yaml`](src/brainmarks_smri/config/default.yaml). You can change them on the command line, e.g. `--overrides num_workers=8`. Classification and regression tasks can also use an attentive probe on the model's patch tokens: `--overrides probes.classification=attentive probes.regression=attentive name=<model>_attentive`.
 
 ## Add a model
 

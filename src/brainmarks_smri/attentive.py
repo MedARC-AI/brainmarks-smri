@@ -14,7 +14,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
-from sklearn.model_selection import BaseCrossValidator, BaseShuffleSplit, GroupShuffleSplit
+from sklearn.model_selection import BaseCrossValidator, BaseShuffleSplit, GroupKFold
 from torch import Tensor
 
 logger = logging.getLogger(__name__)
@@ -207,9 +207,7 @@ class AttentiveProbeCV:
         self,
         learning_rates: tuple[float, ...] = LEARNING_RATES,
         weight_decays: tuple[float, ...] = WEIGHT_DECAYS,
-        cv: BaseCrossValidator | BaseShuffleSplit = GroupShuffleSplit(
-            n_splits=1, test_size=0.2, random_state=0
-        ),
+        cv: BaseCrossValidator | BaseShuffleSplit = GroupKFold(n_splits=5),
         refit: bool = True,
         embed_dim: int = 512,
         batch_size: int = 64,

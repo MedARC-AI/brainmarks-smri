@@ -3,6 +3,11 @@ output_dir: output
 name: null
 
 model_kwargs: {}
+# probe per task type: linear, or attentive for classification and regression
+probes:
+  classification: linear
+  regression: linear
+  segmentation: linear
 # modules to import before creating the model, e.g. to register external models
 imports: []
 

@@ -1,5 +1,6 @@
-"""Linear probes on frozen embeddings: embed the task's samples once; for each fold, fit on the
-other folds and predict it; score the pooled predictions.
+"""Probes on frozen embeddings: embed the task's samples once; for each fold, fit on the other
+folds and predict it; score the pooled predictions. Linear probes for every task type; attentive
+probes on token sets for classification and regression.
 """
 
 import logging
@@ -20,6 +21,7 @@ from sklearn.preprocessing import StandardScaler
 from torch import Tensor
 from torch.utils.data import DataLoader, Subset
 
+from brainmarks_smri.attentive import LogisticAttentiveProbeCV, RidgeAttentiveProbeCV
 from brainmarks_smri.logistic import TorchLogisticRegressionCV
 from brainmarks_smri.metrics import (
     auroc,
@@ -45,7 +47,10 @@ INNER_FOLDS = 5
 MAX_NEGATIVE_RATIO = 10.0
 # Logit for voxels without a prediction (dropped tokens, outside the model input): sigmoid ~ 2e-9.
 BACKGROUND_LOGIT = -20.0
-# attentive probe tokens are drawn from cells at least this much brain
+# attentive probe tokens: up to this many cells of this size, drawn from cells at least this much
+# brain
+ATTENTIVE_CELL_MM = 16.0
+ATTENTIVE_N_TOKENS = 384
 BRAIN_CELL_FRACTION = 0.5
 
 logger = logging.getLogger(__name__)
@@ -122,6 +127,70 @@ def probe_classification(
     }
 
 
+def probe_classification_attentive(
+    model: Model, task: Task, batch_size: int, num_workers: int
+) -> dict[str, Any]:
+    device = next(model.parameters()).device
+    tokens, targets = token_embeddings(
+        model, task, task.ids, batch_size, num_workers, ATTENTIVE_CELL_MM, ATTENTIVE_N_TOKENS
+    )
+    tokens = tokens.to(device)
+    class_index = {value: ii for ii, value in enumerate(task.classes)}
+    labels = np.array([class_index[sample_targets[task.target]] for sample_targets in targets])
+    participants = np.array([sample_targets["participant_id"] for sample_targets in targets])
+    n_folds = int(task.folds.max()) + 1
+
+    probabilities = np.zeros((len(labels), len(task.classes)))
+    fold_hyperparameters = {"learning_rate": [], "weight_decay": [], "cv_loss": []}
+    for fold in range(n_folds):
+        in_fold = task.folds == fold
+        # predict_proba columns are the classes seen in training
+        n_train_classes = len(np.unique(labels[~in_fold]))
+        assert n_train_classes == len(task.classes), f"{task.name}: a class is missing from train"
+        classifier = LogisticAttentiveProbeCV(cv=GroupKFold(n_splits=INNER_FOLDS), seed=SEED)
+        in_fold_rows = torch.as_tensor(in_fold, device=device)
+        fit_start = time.perf_counter()
+        classifier.fit(tokens[~in_fold_rows], labels[~in_fold], participants[~in_fold])
+        logger.info(
+            f"fold {fold}: fit attentive probe in {time.perf_counter() - fit_start:.0f}s "
+            f"(lr {classifier.learning_rate_:.1e})"
+        )
+        probabilities[in_fold] = classifier.predict_proba(tokens[in_fold_rows]).cpu().numpy()
+        fold_hyperparameters["learning_rate"].append(classifier.learning_rate_)
+        fold_hyperparameters["weight_decay"].append(classifier.weight_decay_)
+        fold_hyperparameters["cv_loss"].append(classifier.cv_loss_.tolist())
+    scored = task.folds >= 0
+    labels = labels[scored]
+    probabilities = probabilities[scored]
+    predictions = probabilities.argmax(axis=1)
+
+    metrics = {
+        "auroc": auroc(labels, probabilities),
+        "auroc_ci": bootstrap_ci(auroc, labels, probabilities, seed=SEED),
+        "balanced_accuracy": float(balanced_accuracy_score(labels, predictions)),
+        "balanced_accuracy_ci": bootstrap_ci(
+            balanced_accuracy_score, labels, predictions, seed=SEED
+        ),
+    }
+    eval_samples = []
+    scored_targets = [targets[ii] for ii in np.flatnonzero(scored)]
+    for sample_targets, fold, sample_probabilities in zip(
+        scored_targets, task.folds[scored], probabilities
+    ):
+        record = {key: sample_targets[key] for key in ("participant_id", "session_id", task.target)}
+        record["fold"] = int(fold)
+        record["probabilities"] = dict(zip(task.classes, sample_probabilities.tolist()))
+        eval_samples.append(record)
+    return {
+        "classes": task.classes,
+        "n_samples": len(task.ids),
+        "n_folds": n_folds,
+        "hyperparameters": fold_hyperparameters,
+        "metrics": metrics,
+        "eval_samples": eval_samples,
+    }
+
+
 def probe_regression(model: Model, task: Task, batch_size: int, num_workers: int) -> dict[str, Any]:
     embeddings, targets = global_embeddings(model, task, task.ids, batch_size, num_workers)
     values = np.array([sample_targets[task.target] for sample_targets in targets], dtype=float)
@@ -160,6 +229,62 @@ def probe_regression(model: Model, task: Task, batch_size: int, num_workers: int
         "n_samples": len(task.ids),
         "n_folds": n_folds,
         "hyperparameters": {"alpha": fold_alphas},
+        "metrics": metrics,
+        "eval_samples": eval_samples,
+    }
+
+
+def probe_regression_attentive(
+    model: Model, task: Task, batch_size: int, num_workers: int
+) -> dict[str, Any]:
+    device = next(model.parameters()).device
+    tokens, targets = token_embeddings(
+        model, task, task.ids, batch_size, num_workers, ATTENTIVE_CELL_MM, ATTENTIVE_N_TOKENS
+    )
+    tokens = tokens.to(device)
+    values = np.array([sample_targets[task.target] for sample_targets in targets], dtype=float)
+    participants = np.array([sample_targets["participant_id"] for sample_targets in targets])
+    n_folds = int(task.folds.max()) + 1
+
+    predictions = np.zeros(len(values))
+    fold_hyperparameters = {"learning_rate": [], "weight_decay": [], "cv_loss": []}
+    for fold in range(n_folds):
+        in_fold = task.folds == fold
+        regressor = RidgeAttentiveProbeCV(cv=GroupKFold(n_splits=INNER_FOLDS), seed=SEED)
+        in_fold_rows = torch.as_tensor(in_fold, device=device)
+        fit_start = time.perf_counter()
+        regressor.fit(tokens[~in_fold_rows], values[~in_fold], participants[~in_fold])
+        logger.info(
+            f"fold {fold}: fit attentive probe in {time.perf_counter() - fit_start:.0f}s "
+            f"(lr {regressor.learning_rate_:.1e})"
+        )
+        predictions[in_fold] = regressor.predict(tokens[in_fold_rows]).numpy()
+        fold_hyperparameters["learning_rate"].append(regressor.learning_rate_)
+        fold_hyperparameters["weight_decay"].append(regressor.weight_decay_)
+        fold_hyperparameters["cv_loss"].append(regressor.cv_loss_.tolist())
+    scored = task.folds >= 0
+    values = values[scored]
+    predictions = predictions[scored]
+
+    metrics = {
+        "mae": float(mean_absolute_error(values, predictions)),
+        "mae_ci": bootstrap_ci(mean_absolute_error, values, predictions, seed=SEED),
+        "r": pearson_r(values, predictions),
+        "r_ci": bootstrap_ci(pearson_r, values, predictions, seed=SEED),
+        "r2": float(r2_score(values, predictions)),
+        "r2_ci": bootstrap_ci(r2_score, values, predictions, seed=SEED),
+    }
+    eval_samples = []
+    scored_targets = [targets[ii] for ii in np.flatnonzero(scored)]
+    for sample_targets, fold, prediction in zip(scored_targets, task.folds[scored], predictions):
+        record = {key: sample_targets[key] for key in ("participant_id", "session_id", task.target)}
+        record["fold"] = int(fold)
+        record["prediction"] = float(prediction)
+        eval_samples.append(record)
+    return {
+        "n_samples": len(task.ids),
+        "n_folds": n_folds,
+        "hyperparameters": fold_hyperparameters,
         "metrics": metrics,
         "eval_samples": eval_samples,
     }

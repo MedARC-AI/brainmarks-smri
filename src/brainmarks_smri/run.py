@@ -29,10 +29,13 @@ from brainmarks_smri.models.base import Model
 from brainmarks_smri.tasks import TASK_GROUPS, create_task, expand_tasks, list_tasks
 
 DEFAULT_CONFIG = resources.files("brainmarks_smri") / "config" / "default.yaml"
+# (task type, probe) -> probe function
 PROBES = {
-    "classification": probes.probe_classification,
-    "regression": probes.probe_regression,
-    "segmentation": probes.probe_segmentation,
+    ("classification", "linear"): probes.probe_classification,
+    ("classification", "attentive"): probes.probe_classification_attentive,
+    ("regression", "linear"): probes.probe_regression,
+    ("regression", "attentive"): probes.probe_regression_attentive,
+    ("segmentation", "linear"): probes.probe_segmentation,
 }
 SEED = 0
 
@@ -56,6 +59,8 @@ def main():
         cfg = OmegaConf.unsafe_merge(cfg, OmegaConf.load(args.config))
     if args.overrides:
         cfg = OmegaConf.unsafe_merge(cfg, OmegaConf.from_dotlist(args.overrides))
+    for task_type, probe in cfg.probes.items():
+        assert (task_type, probe) in PROBES, f"no {probe!r} probe for {task_type} tasks"
     # the root logger, replacing handlers that model packages install on import (e.g. neurojepa)
     setup_logging(logging.getLogger())
 
@@ -65,6 +70,15 @@ def main():
     for task_name in expand_tasks(args.tasks):
         path = Path(cfg.output_dir) / name / f"{task_name}.json"
         if path.exists() and not cfg.overwrite:
+            existing = json.loads(path.read_text())
+            # results from before the probe option are linear
+            existing_probe = existing.get("probe", "linear")
+            probe = cfg.probes[existing["type"]]
+            if existing_probe != probe or existing["subset"] != subset:
+                sys.exit(
+                    f"{path} is a {existing['subset']} {existing_probe} result, but this run is "
+                    f"{subset} {probe}: set name or output_dir"
+                )
             logger.info(f"{path} exists, skipping")
         else:
             tasks.append(task_name)
@@ -129,7 +143,8 @@ def run_task(
     random_seed(SEED)
     task = create_task(task_name, subset=subset)
     start = time.perf_counter()
-    result = PROBES[task.type](model, task, cfg.batch_size, cfg.num_workers)
+    probe = cfg.probes[task.type]
+    result = PROBES[task.type, probe](model, task, cfg.batch_size, cfg.num_workers)
     elapsed = time.perf_counter() - start
     result = {
         "model": model_name,
@@ -137,6 +152,7 @@ def run_task(
         "task": task_name,
         "subset": subset,
         "type": task.type,
+        "probe": probe,
         "target": task.target,
         "dataset": task.dataset.name,
         "config": OmegaConf.to_container(cfg),
