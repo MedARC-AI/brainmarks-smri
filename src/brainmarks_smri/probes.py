@@ -45,6 +45,8 @@ INNER_FOLDS = 5
 MAX_NEGATIVE_RATIO = 10.0
 # Logit for voxels without a prediction (dropped tokens, outside the model input): sigmoid ~ 2e-9.
 BACKGROUND_LOGIT = -20.0
+# attentive probe tokens are drawn from cells at least this much brain
+BRAIN_CELL_FRACTION = 0.5
 
 logger = logging.getLogger(__name__)
 
@@ -395,6 +397,95 @@ def segmentation_embeddings(
         samples.append(targets)
         n_rows += n_kept
     return torch.cat(all_features), torch.cat(all_labels), np.array(all_groups), samples
+
+
+def token_embeddings(
+    model: Model,
+    task: Task,
+    ids: np.ndarray,
+    batch_size: int,
+    num_workers: int,
+    cell_mm: float,
+    n_tokens: int,
+) -> tuple[Tensor, list[dict[str, Any]]]:
+    """(n, n_tokens, D) brain token sets on `cell_mm` cells, zero padded (see
+    `sample_tokens`), and the targets of each sample."""
+    generator = torch.Generator().manual_seed(SEED)
+    all_tokens = []
+    all_targets = []
+    n_brain_cells = []
+    embeddings = compute_embeddings(model, task, ids, batch_size, num_workers, return_dense=True)
+    for output, image_info, targets in embeddings:
+        tokens, n_brain = sample_tokens(
+            output,
+            image_info["brain_mask"],
+            image_info["affine"],
+            model.patch_size,
+            cell_mm,
+            n_tokens,
+            generator,
+        )
+        all_tokens.append(tokens)
+        all_targets.append(targets)
+        n_brain_cells.append(n_brain)
+    n_short = sum(n_brain < n_tokens for n_brain in n_brain_cells)
+    logger.info(
+        f"{cell_mm:g} mm cells: median {np.median(n_brain_cells):.0f} brain cells; "
+        f"{n_short}/{len(ids)} samples have fewer than {n_tokens}"
+    )
+    return torch.stack(all_tokens), all_targets
+
+
+def sample_tokens(
+    output: EmbeddingOutput,
+    brain_mask: Tensor,
+    affine: np.ndarray,
+    patch_size: tuple[int, int, int],
+    cell_mm: float,
+    n_tokens: int,
+    generator: torch.Generator,
+) -> tuple[Tensor, int]:
+    """(n_tokens, D) tokens of one sample, and its number of brain cells.
+
+    The dense grid is interpolated to `cell_mm` cells along the model's own axes, and the brain
+    mask is resampled onto it. At most `n_tokens` brain cells are drawn at random; the rest is
+    all-zero padding.
+    """
+    dense = output["dense_embedding"]  # (X, Y, Z, D)
+    device = dense.device
+    grid_shape = np.array(dense.shape[:3])
+    if output["dense_mask"] is not None:
+        kept = output["dense_mask"].to(device).float()
+    else:
+        kept = torch.ones(tuple(grid_shape), device=device)
+
+    patch_mm = np.linalg.norm(output["dense_affine"][:3, :3], axis=0) * np.array(patch_size)
+    cell_shape = tuple(int(n) for n in np.maximum(np.round(grid_shape * patch_mm / cell_mm), 1))
+    # area averages when every axis shrinks, else trilinear
+    if all(cells <= size for cells, size in zip(cell_shape, grid_shape)):
+        interpolate_kwargs = dict(size=cell_shape, mode="area")
+    else:
+        interpolate_kwargs = dict(size=cell_shape, mode="trilinear", align_corners=False)
+    # features and the kept mask together, so dropped tokens do not count as zeros
+    weighted = rearrange(dense * kept[..., None], "x y z d -> 1 d x y z")
+    weighted = F.interpolate(weighted, **interpolate_kwargs)[0]
+    weight = F.interpolate(kept[None, None], **interpolate_kwargs)[0, 0]
+    features = rearrange(weighted / weight.clamp_min(1e-6), "d x y z -> (x y z) d")
+    valid = weight.flatten() > 0
+
+    # brain share of each cell: mask -> model input voxels -> cell averages
+    px, py, pz = patch_size
+    input_shape = (grid_shape[0] * px, grid_shape[1] * py, grid_shape[2] * pz)
+    input_to_image = np.linalg.inv(affine) @ output["dense_affine"]
+    brain = resample(brain_mask.to(device)[None].float(), input_to_image, input_shape, "bilinear")
+    fraction = F.interpolate(brain[None], size=cell_shape, mode="area").flatten()
+
+    brain_ids = torch.nonzero(valid & (fraction >= BRAIN_CELL_FRACTION)).cpu()[:, 0]
+    assert len(brain_ids) > 0, "no brain cells"
+    chosen = brain_ids[torch.randperm(len(brain_ids), generator=generator)[:n_tokens]]
+    tokens = torch.zeros(n_tokens, features.shape[-1])
+    tokens[: len(chosen)] = features[chosen.to(device)].cpu()
+    return tokens, len(brain_ids)
 
 
 def segmentation_probabilities(
