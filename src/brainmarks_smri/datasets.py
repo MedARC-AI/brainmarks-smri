@@ -34,8 +34,7 @@ class BrainDataset(torch.utils.data.Dataset):
     Args:
         derivatives_modality: use the session's image of this modality for the derivatives.
         desc_pattern: regex for the input images' desc; by default, images without a desc.
-        mask_target: a mask key, e.g. "mask_tumor", added to the targets as a bool tensor with the
-            brain mask and the image affine.
+        mask_target: a mask key, e.g. "mask_tumor", added to the targets as a bool tensor.
         label_values: the mask labels that count as the target region; by default, any nonzero.
     """
 
@@ -100,8 +99,6 @@ class BrainDataset(torch.utils.data.Dataset):
                 else:
                     label_mask = np.isin(labels, self.label_values)
                 targets[self.mask_target] = torch.from_numpy(label_mask)
-                targets["brain_mask"] = torch.from_numpy(np.asanyarray(brain_mask.dataobj) > 0)
-                targets["affine"] = image.affine
 
         if self.transform is not None:
             image_input = self.transform(image_input)
