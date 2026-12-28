@@ -19,10 +19,6 @@ from torch import Tensor
 
 logger = logging.getLogger(__name__)
 
-# 1e-6 to 1e-1 in third decades
-LEARNING_RATES = tuple(float(10**exponent) for exponent in np.linspace(-6, -1, 16))
-WEIGHT_DECAYS = (0.05,)
-
 
 class AttentivePoolHead(nn.Module):
     """One learned query attends over the tokens; a linear layer maps the pooled vector to outputs."""
@@ -59,8 +55,8 @@ def fit_attentive_probe(
     targets: Tensor,
     loss: str,
     out_dim: int,
-    learning_rates: tuple[float, ...] = LEARNING_RATES,
-    weight_decays: tuple[float, ...] = WEIGHT_DECAYS,
+    learning_rates: tuple[float, ...],
+    weight_decays: tuple[float, ...],
     class_weights: Tensor | None = None,
     embed_dim: int = 512,
     batch_size: int = 64,
@@ -205,8 +201,8 @@ class AttentiveProbeCV:
 
     def __init__(
         self,
-        learning_rates: tuple[float, ...] = LEARNING_RATES,
-        weight_decays: tuple[float, ...] = WEIGHT_DECAYS,
+        learning_rates: tuple[float, ...] = tuple(np.logspace(-6, -1, 16)),
+        weight_decays: tuple[float, ...] = (0.05,),
         cv: BaseCrossValidator | BaseShuffleSplit = GroupKFold(n_splits=5),
         refit: bool = True,
         embed_dim: int = 512,

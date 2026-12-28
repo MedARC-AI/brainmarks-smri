@@ -39,6 +39,8 @@ LOGISTIC_CS = np.logspace(-4, 4, 9)
 RIDGE_ALPHAS = np.logspace(-2, 6, 9)
 SEGMENTATION_ALPHAS = (1e1, 1e2, 1e3, 1e4, 1e5)
 SEGMENTATION_THRESHOLDS = torch.logspace(-3, -0.1, 30)
+ATTENTIVE_LEARNING_RATES = np.logspace(-6, -1, 16)
+ATTENTIVE_WEIGHT_DECAYS = (0.05,)
 # fraction of training participants held out to tune the segmentation penalty and threshold
 HOLDOUT_FRACTION = 0.2
 # below this many training participants, tune by inner k-fold CV over participants instead
@@ -147,7 +149,12 @@ def probe_classification_attentive(
         # predict_proba columns are the classes seen in training
         n_train_classes = len(np.unique(labels[~in_fold]))
         assert n_train_classes == len(task.classes), f"{task.name}: a class is missing from train"
-        classifier = LogisticAttentiveProbeCV(cv=GroupKFold(n_splits=INNER_FOLDS), seed=SEED)
+        classifier = LogisticAttentiveProbeCV(
+            learning_rates=ATTENTIVE_LEARNING_RATES,
+            weight_decays=ATTENTIVE_WEIGHT_DECAYS,
+            cv=GroupKFold(n_splits=INNER_FOLDS),
+            seed=SEED,
+        )
         in_fold_rows = torch.as_tensor(in_fold, device=device)
         fit_start = time.perf_counter()
         classifier.fit(tokens[~in_fold_rows], labels[~in_fold], participants[~in_fold])
@@ -250,7 +257,12 @@ def probe_regression_attentive(
     fold_hyperparameters = {"learning_rate": [], "weight_decay": [], "cv_loss": []}
     for fold in range(n_folds):
         in_fold = task.folds == fold
-        regressor = RidgeAttentiveProbeCV(cv=GroupKFold(n_splits=INNER_FOLDS), seed=SEED)
+        regressor = RidgeAttentiveProbeCV(
+            learning_rates=ATTENTIVE_LEARNING_RATES,
+            weight_decays=ATTENTIVE_WEIGHT_DECAYS,
+            cv=GroupKFold(n_splits=INNER_FOLDS),
+            seed=SEED,
+        )
         in_fold_rows = torch.as_tensor(in_fold, device=device)
         fit_start = time.perf_counter()
         regressor.fit(tokens[~in_fold_rows], values[~in_fold], participants[~in_fold])
