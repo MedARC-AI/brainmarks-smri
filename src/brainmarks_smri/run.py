@@ -128,12 +128,6 @@ def run_task(
     logger.info(f"evaluating {model_name} on {task_name}")
     random_seed(SEED)
     task = create_task(task_name, subset=subset)
-    model_transform = getattr(model, "transform", None)
-    if task.transform is None:
-        task.dataset.transform = model_transform
-    else:
-        task.dataset.transform = lambda sample: model_transform(task.transform(sample))
-
     start = time.perf_counter()
     result = PROBES[task.type](model, task, cfg.batch_size, cfg.num_workers)
     elapsed = time.perf_counter() - start

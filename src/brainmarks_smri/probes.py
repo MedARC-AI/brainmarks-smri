@@ -1,14 +1,12 @@
 """Linear probes on frozen embeddings: embed the task's samples once; for each fold, fit on the
 other folds and predict it; score the pooled predictions.
-
-The task dataset's `transform` must be the model's transform (after the task's, if any).
 """
 
 import logging
 import math
 import time
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, TypedDict
 
 import numpy as np
 import torch
@@ -31,7 +29,7 @@ from brainmarks_smri.metrics import (
     pearson_r,
     voxel_auroc,
 )
-from brainmarks_smri.models.base import EmbeddingOutput, Model
+from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, Model
 from brainmarks_smri.tasks import Task
 
 SEED = 0
@@ -49,6 +47,11 @@ MAX_NEGATIVE_RATIO = 10.0
 BACKGROUND_LOGIT = -20.0
 
 logger = logging.getLogger(__name__)
+
+
+class ImageInfo(TypedDict):
+    brain_mask: Tensor  # bool, on the image grid
+    affine: np.ndarray  # (4, 4) image voxel -> world mm
 
 
 def probe_classification(
@@ -273,15 +276,37 @@ def compute_embeddings(
     num_workers: int,
     return_dense: bool = False,
     log_every: int = 20,
-) -> Iterator[tuple[EmbeddingOutput, dict[str, Any]]]:
-    """Yield `(embedding output, targets)` for each sample of `task.dataset` in `ids`."""
+) -> Iterator[tuple[EmbeddingOutput, ImageInfo, dict[str, Any]]]:
+    """Yield `(embedding output, image info, targets)` for each sample of `task.dataset` in `ids`.
+
+    Image info is of the image the model sees, after the task's transform.
+    """
+    model_transform = getattr(model, "transform", None)
+
+    # runs in the loader workers; outputs are not collated
+    def transform_batch(batch: list[tuple[ImageInput, dict[str, Any]]]) -> list[tuple]:
+        transformed = []
+        for image_input, targets in batch:
+            if task.transform is not None:
+                image_input = task.transform(image_input)
+            image_info: ImageInfo = {
+                "brain_mask": torch.from_numpy(
+                    np.asanyarray(image_input["brain_mask"].dataobj) > 0
+                ),
+                "affine": image_input["image"].affine,
+            }
+            if model_transform is not None:
+                image_input = model_transform(image_input)
+            transformed.append((image_input, image_info, targets))
+        return transformed
+
     # smaller batches for small passes, so that every worker gets one
     batch_size = min(batch_size, math.ceil(len(ids) / max(num_workers, 1)))
     loader = DataLoader(
         Subset(task.dataset, ids),
         batch_size=batch_size,
         num_workers=num_workers,
-        collate_fn=list,
+        collate_fn=transform_batch,
         # fork, so the model's transform is not pickled into the workers
         multiprocessing_context="fork" if num_workers > 0 else None,
     )
@@ -292,8 +317,9 @@ def compute_embeddings(
     loader_start = time.perf_counter()
     for batch_id, batch in enumerate(loader):
         loader_seconds += time.perf_counter() - loader_start
-        image_inputs = [image_input for image_input, _ in batch]
-        targets = [sample_targets for _, sample_targets in batch]
+        image_inputs = [image_input for image_input, _, _ in batch]
+        image_infos = [image_info for _, image_info, _ in batch]
+        targets = [sample_targets for _, _, sample_targets in batch]
         batch_start = time.perf_counter()
         with torch.inference_mode():
             outputs = model.forward_embeddings(image_inputs, return_dense)
@@ -310,7 +336,7 @@ def compute_embeddings(
                 f"({n_done / elapsed:.2f} samples/s, data {loader_seconds:.0f}s, "
                 f"model {model_seconds:.0f}s)"
             )
-        yield from zip(outputs, targets)
+        yield from zip(outputs, image_infos, targets)
         loader_start = time.perf_counter()
 
 
@@ -320,7 +346,7 @@ def global_embeddings(
     """(n, D) global embeddings, and the targets of each sample."""
     embeddings = []
     targets = []
-    for output, sample_targets in compute_embeddings(model, task, ids, batch_size, num_workers):
+    for output, _, sample_targets in compute_embeddings(model, task, ids, batch_size, num_workers):
         embeddings.append(output["global_embedding"].cpu().numpy())
         targets.append(sample_targets)
     return np.stack(embeddings), targets
@@ -330,7 +356,8 @@ def segmentation_embeddings(
     model: Model, task: Task, ids: np.ndarray, batch_size: int, num_workers: int
 ) -> tuple[Tensor, Tensor, np.ndarray, list[dict[str, Any]]]:
     """Features of the tokens the model kept, their patch voxel labels and participants, and
-    each sample's targets with its `token_rows`, `dense_mask` and `dense_affine`."""
+    each sample's targets with its `brain_mask`, `affine`, `token_rows`, `dense_mask` and
+    `dense_affine`."""
     all_features = []
     all_labels = []
     all_groups = []
@@ -338,7 +365,7 @@ def segmentation_embeddings(
     n_rows = 0
     px, py, pz = model.patch_size
     embeddings = compute_embeddings(model, task, ids, batch_size, num_workers, return_dense=True)
-    for output, targets in embeddings:
+    for output, image_info, targets in embeddings:
         dense = output["dense_embedding"]  # (X, Y, Z, D)
         grid_shape = dense.shape[:3]
         input_shape = (grid_shape[0] * px, grid_shape[1] * py, grid_shape[2] * pz)
@@ -348,7 +375,7 @@ def segmentation_embeddings(
             kept = torch.ones(grid_shape, dtype=torch.bool, device=dense.device)
 
         mask = targets[task.target].to(dense.device)
-        input_to_label = np.linalg.inv(targets["affine"]) @ output["dense_affine"]
+        input_to_label = np.linalg.inv(image_info["affine"]) @ output["dense_affine"]
         mask = resample(mask[None].float(), input_to_label, input_shape, "nearest")[0] > 0.5
         patch_labels = rearrange(
             mask, "(x px) (y py) (z pz) -> x y z (px py pz)", px=px, py=py, pz=pz
@@ -360,7 +387,8 @@ def segmentation_embeddings(
         all_groups.extend([targets["participant_id"]] * n_kept)
         # copies out of the loader's shared memory, which these would otherwise hold
         targets[task.target] = targets[task.target].clone()
-        targets["brain_mask"] = targets["brain_mask"].clone()
+        targets["brain_mask"] = image_info["brain_mask"].clone()
+        targets["affine"] = image_info["affine"]
         targets["token_rows"] = slice(n_rows, n_rows + n_kept)
         targets["dense_mask"] = kept.cpu()
         targets["dense_affine"] = output["dense_affine"]
