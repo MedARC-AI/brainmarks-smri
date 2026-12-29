@@ -43,6 +43,8 @@ NUM_MAPS = 1 + NUM_CLASSES  # intensity and the class maps
 # soft intensity bins, in units of the brain median
 BIN_CENTRES = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
 BIN_WIDTH = 0.25
+# per-voxel maps in the dense features: intensity, mirror difference, smoothed intensity, bins
+NUM_VOXEL_MAPS = 3 + len(BIN_CENTRES)
 
 # Model input voxel -> MNI mm: 2 mm grid centred on (0, -18, 18), which covers the MNI152 brain.
 MNI_INPUT_AFFINE = np.array(
@@ -57,7 +59,7 @@ MNI_INPUT_AFFINE = np.array(
 NUM_SCALARS = 2 + 3 * NUM_CLASSES + NUM_CLASSES + HISTOGRAM_BINS
 PATCH_VOXELS = PATCH_SIZE[0] * PATCH_SIZE[1] * PATCH_SIZE[2]
 DENSE_DIM = NUM_MAPS + 1 + NUM_MAPS * len(SMOOTHING_SIGMAS) + 2 * NUM_MAPS + 3 + 3
-DENSE_DIM += (3 + len(BIN_CENTRES)) * PATCH_VOXELS
+DENSE_DIM += NUM_VOXEL_MAPS * PATCH_VOXELS
 
 
 class Handcrafted(nn.Module):
@@ -209,7 +211,8 @@ class Handcrafted(nn.Module):
         position = torch.stack(torch.meshgrid(*axes, indexing="ij"))
         position = position.expand(maps.shape[0], -1, -1, -1, -1)
 
-        # the voxel values inside each patch, so the probe can place boundaries within it
+        # voxel values inside each patch, so the probe can place boundaries within it; the soft
+        # bins let a linear probe pick out intensity ranges
         intensity = maps[:, :1]
         centres = torch.tensor(BIN_CENTRES, device=maps.device).view(1, -1, 1, 1, 1)
         bins = torch.exp(-0.5 * ((intensity - centres) / BIN_WIDTH) ** 2) * brain
