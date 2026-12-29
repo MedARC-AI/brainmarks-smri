@@ -2,10 +2,10 @@
 
 Images are affinely aligned to MNI space at 2 mm and normalized by the brain median intensity. A
 3-class Gaussian mixture on brain intensities gives soft tissue maps (CSF, GM, WM on a T1w), scaled
-by the affine's volume change so they measure tissue amount in the subject, as in VBM, and soft
-maps of intensities beyond the brightest and darkest classes (e.g. lesions). Global: a few
-whole-brain statistics, and tissue amount and intensity SD per 16 mm block. Dense: per 8 mm patch,
-its voxel values of the maps and of a mirror difference, plus local statistics and context.
+by the affine's volume change so they measure tissue amount in the subject, as in VBM. Global: a
+few whole-brain statistics, and tissue amount and intensity SD per 16 mm block. Dense: per 8 mm
+patch, local statistics and context of the maps, and its voxel values of intensity, a mirror
+difference, smoothed intensity, and soft intensity bins (a nonlinear intensity code for the probe).
 """
 
 import os
@@ -21,7 +21,7 @@ import torch.nn.functional as F
 from einops import rearrange
 from nibabel.affines import apply_affine
 from scipy import ndimage
-from scipy.special import expit, softmax
+from scipy.special import softmax
 from torch import Tensor
 
 from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
@@ -40,7 +40,9 @@ GMM_BINS = 300
 NUM_CLASSES = 3
 INITIAL_QUANTILES = (0.1, 0.5, 0.9)
 NUM_MAPS = 1 + NUM_CLASSES  # intensity and the class maps
-NUM_OUTLIERS = 2  # brighter and darker than every class
+# soft intensity bins, in units of the brain median
+BIN_CENTRES = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
+BIN_WIDTH = 0.25
 
 # Model input voxel -> MNI mm: 2 mm grid centred on (0, -18, 18), which covers the MNI152 brain.
 MNI_INPUT_AFFINE = np.array(
@@ -55,7 +57,7 @@ MNI_INPUT_AFFINE = np.array(
 NUM_SCALARS = 2 + 3 * NUM_CLASSES + NUM_CLASSES + HISTOGRAM_BINS
 PATCH_VOXELS = PATCH_SIZE[0] * PATCH_SIZE[1] * PATCH_SIZE[2]
 DENSE_DIM = NUM_MAPS + 1 + NUM_MAPS * len(SMOOTHING_SIGMAS) + 2 * NUM_MAPS + 3 + 3
-DENSE_DIM += (NUM_MAPS + NUM_OUTLIERS + 2) * PATCH_VOXELS
+DENSE_DIM += (3 + len(BIN_CENTRES)) * PATCH_VOXELS
 
 
 class Handcrafted(nn.Module):
@@ -135,16 +137,8 @@ class Handcrafted(nn.Module):
             ]
         )
         maps = np.concatenate([volume[None], class_maps]).astype(np.float32)
-
-        # soft ramps of intensity beyond the brightest and darkest classes (e.g. lesions)
-        bright_threshold = means[-1] + 2 * stds[-1]
-        dark_threshold = means[0] - stds[0]
-        outliers = np.zeros((NUM_OUTLIERS, *GRID_SIZE), dtype=np.float32)
-        outliers[0, brain] = expit((values - bright_threshold) / stds[-1])
-        outliers[1, brain] = expit((dark_threshold - values) / stds[0])
         return {
             "maps": torch.from_numpy(maps),
-            "outliers": torch.from_numpy(outliers),
             "brain": torch.from_numpy(brain),
             "scalars": torch.from_numpy(scalars.astype(np.float32)),
             "input_affine": input_affine,
@@ -180,8 +174,7 @@ class Handcrafted(nn.Module):
         if not return_dense:
             return outputs
 
-        outliers = torch.stack([sample["outliers"] for sample in samples]).to(device)
-        dense_features, brain_fraction = self.dense_features(maps, outliers, brain)
+        dense_features, brain_fraction = self.dense_features(maps, brain)
         for output, sample, dense, fraction in zip(
             outputs, samples, dense_features, brain_fraction
         ):
@@ -192,9 +185,7 @@ class Handcrafted(nn.Module):
             output["dense_affine"] = sample["input_affine"]
         return outputs
 
-    def dense_features(
-        self, maps: Tensor, outliers: Tensor, brain: Tensor
-    ) -> tuple[Tensor, Tensor]:
+    def dense_features(self, maps: Tensor, brain: Tensor) -> tuple[Tensor, Tensor]:
         """(B, DENSE_DIM, X, Y, Z) features per patch, and the patch brain fraction (B, 1, X, Y, Z)."""
         patch = PATCH_SIZE[0]
         # mean intensity and tissue composition per patch
@@ -220,12 +211,9 @@ class Handcrafted(nn.Module):
 
         # the voxel values inside each patch, so the probe can place boundaries within it
         intensity = maps[:, :1]
-        voxel_maps = [
-            maps,
-            outliers,
-            intensity - intensity.flip(2),
-            self.smoothing[0](intensity),
-        ]
+        centres = torch.tensor(BIN_CENTRES, device=maps.device).view(1, -1, 1, 1, 1)
+        bins = torch.exp(-0.5 * ((intensity - centres) / BIN_WIDTH) ** 2) * brain
+        voxel_maps = [intensity, intensity - intensity.flip(2), self.smoothing[0](intensity), bins]
         voxels = rearrange(
             torch.cat(voxel_maps, dim=1),
             "b c (x i) (y j) (z k) -> b (c i j k) x y z",

@@ -83,14 +83,6 @@ def test_input_affine_locates_blob(model: Handcrafted, use_mni: bool):
     found = apply_affine(transformed["input_affine"], np.argwhere(dark == interior[0]).mean(0))
     assert np.linalg.norm(found - blob) < 1.5, found
 
-    # with a brain mask that includes it, the blob is darker than every tissue class
-    head = make_head()
-    sample["brain_mask"] = nib.Nifti1Image((head.get_fdata() > 0).astype(np.uint8), head.affine)
-    transformed = model.transform(sample)
-    dark_outlier = transformed["outliers"][1].numpy()
-    assert dark_outlier[dark == interior[0]].mean() > 0.8  # partial volume at the edge
-    assert dark_outlier[transformed["brain"].numpy() & (dark == 0)].mean() < 0.2
-
 
 @pytest.mark.parametrize("scale", [1.0, 1.25])
 def test_class_maps(model: Handcrafted, scale: float):
