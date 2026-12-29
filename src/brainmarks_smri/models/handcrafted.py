@@ -17,6 +17,7 @@ import platformdirs
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from einops import rearrange
 from nibabel.affines import apply_affine
 from scipy import ndimage
 from scipy.special import softmax
@@ -51,6 +52,7 @@ MNI_INPUT_AFFINE = np.array(
 
 NUM_SCALARS = 2 + 3 * NUM_CLASSES + NUM_CLASSES + HISTOGRAM_BINS
 DENSE_DIM = NUM_MAPS + 1 + NUM_MAPS * len(SMOOTHING_SIGMAS) + 2 * NUM_MAPS + 3 + 3
+DENSE_DIM += NUM_MAPS * PATCH_SIZE[0] * PATCH_SIZE[1] * PATCH_SIZE[2]
 
 
 class Handcrafted(nn.Module):
@@ -199,8 +201,22 @@ class Handcrafted(nn.Module):
         position = torch.stack(torch.meshgrid(*axes, indexing="ij"))
         position = position.expand(maps.shape[0], -1, -1, -1, -1)
 
+        # the voxel values inside each patch, so the probe can place boundaries within it
+        voxels = rearrange(
+            maps, "b c (x i) (y j) (z k) -> b (c i j k) x y z", i=patch, j=patch, k=patch
+        )
+
         features = torch.cat(
-            [mean, intensity_std, *smoothed, *asymmetry, brain_fraction, *brain_smoothed, position],
+            [
+                mean,
+                intensity_std,
+                *smoothed,
+                *asymmetry,
+                brain_fraction,
+                *brain_smoothed,
+                position,
+                voxels,
+            ],
             dim=1,
         )
         return features, brain_fraction
