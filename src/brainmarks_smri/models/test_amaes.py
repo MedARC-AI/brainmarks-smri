@@ -98,13 +98,14 @@ def test_forward_embeddings(model: AMAES):
     assert model.patch_size == (8, 8, 8)
     assert len(outputs) == 2
     for sample, output in zip(samples, outputs):
-        assert output["global_embedding"].shape == (320,)
+        assert output["global_embedding"].shape == (1120,)
         assert output["dense_embedding"].shape == (20, 20, 20, 256)
         assert output["dense_mask"] is None
         assert output["dense_affine"] is sample["input_affine"]
 
         stages = model.encoder(sample["volume"].float()[None, None])
-        torch.testing.assert_close(output["global_embedding"], stages[-1][0].mean((1, 2, 3)))
+        expected_global = torch.cat([stage[0].mean((1, 2, 3)) for stage in stages])
+        torch.testing.assert_close(output["global_embedding"], expected_global)
         torch.testing.assert_close(output["dense_embedding"], stages[3][0].permute(1, 2, 3, 0))
 
         alone = model.forward_embeddings([sample])[0]
