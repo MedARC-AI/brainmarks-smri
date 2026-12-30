@@ -102,11 +102,11 @@ def test_forward_embeddings(model: VoCo):
 
     assert len(outputs) == 2
     for index, (sample, output) in enumerate(zip(samples, outputs)):
-        assert output["global_embedding"].shape == (1152,)
+        assert output["global_embedding"].shape == (192,)
         assert output["dense_embedding"].shape == (16, 16, 16, 192)
         assert output["dense_mask"] is None
         np.testing.assert_array_equal(output["dense_affine"], sample["input_affine"])
-        expected = torch.cat([stage[index].mean((1, 2, 3)) for stage in stages])
+        expected = stages[3][index].mean((1, 2, 3))
         torch.testing.assert_close(output["global_embedding"], expected)
         torch.testing.assert_close(output["dense_embedding"], stages[3][index].permute(1, 2, 3, 0))
 
@@ -117,8 +117,29 @@ def test_forward_embeddings(model: VoCo):
         )
 
 
-def test_dense_stage(model: VoCo):
-    stage_model = VoCo(model.encoder, dense_stage=1)
+def test_global_depth(model: VoCo):
+    depth_model = VoCo(model.encoder, global_depth=3)
+    assert depth_model.embed_dim == 96
+    sample = model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample])[0]
+    with torch.inference_mode():
+        stages = model.encoder(sample["volume"][None, None])
+    torch.testing.assert_close(output["global_embedding"], stages[2][0].mean((1, 2, 3)))
+
+
+def test_global_concat(model: VoCo):
+    concat_model = VoCo(model.encoder, global_depth=None)
+    assert concat_model.embed_dim == 1152
+    sample = model.transform({"image": make_head()})
+    output = concat_model.forward_embeddings([sample])[0]
+    with torch.inference_mode():
+        stages = model.encoder(sample["volume"][None, None])
+    expected = torch.cat([stage[0].mean((1, 2, 3)) for stage in stages])
+    torch.testing.assert_close(output["global_embedding"], expected)
+
+
+def test_dense_depth(model: VoCo):
+    stage_model = VoCo(model.encoder, dense_depth=2)
     assert stage_model.patch_size == (2, 2, 2)
     # encoder2 is a conv block on the patch embedding, so a bright cube shows up where it is
     volume = torch.zeros(IMG_SIZE)

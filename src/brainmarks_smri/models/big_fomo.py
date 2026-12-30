@@ -8,8 +8,8 @@ consistency with other models, and centre the crop on the brain-mask centroid. A
 ~99% of the brain (93% worst over 420 masks; it clips the frontal and occipital poles of long
 heads).
 
-Global: mean of the last block's tokens after the final norm, as asparagus' linear probe. The
-paper's attentive probe reads blocks 16-19 (L) instead. Dense: the same tokens on the 20^3 grid.
+Global: mean of one block's tokens after the final norm (asparagus' linear probe reads the last
+block; the paper's attentive probe, blocks 16-19 of L). Dense: the same tokens on the 20^3 grid.
 
 The encoder is asparagus `primus_mae`'s, built from `dynamic_network_architectures` (same Eva and
 PatchEmbed). Asparagus flattens tokens in (h w d) order, not DNA's (w h d).
@@ -30,7 +30,13 @@ from nibabel.affines import apply_affine
 from scipy import ndimage
 from timm.layers import RotaryEmbeddingCat
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import (
+    EmbeddingOutput,
+    ImageInput,
+    capture_block_outputs,
+    register_model,
+    resolve_depth,
+)
 
 IMG_SIZE = (160, 160, 160)
 SPACING = 1.0
@@ -43,6 +49,9 @@ SIZES = {
     "H": ("85fca0b311ecfb48b6ed79f9ba8c8d74491f807c", 1248, 32, 16),
     "g": ("e8462114fbb00f05223056630f4d6e683d95d521", 1584, 32, 24),
 }
+# feature depth in blocks per size, picked on open dev: 11/12 (B), 5/6 (L), 3/4 (H, g)
+GLOBAL_DEPTHS = {"B": 11, "L": 20, "H": 24, "g": 24}
+DENSE_DEPTHS = {"B": 11, "L": 20, "H": 24, "g": 24}
 
 
 class RotaryEmbeddingCat3D(RotaryEmbeddingCat):
@@ -55,10 +64,20 @@ class RotaryEmbeddingCat3D(RotaryEmbeddingCat):
 class BigFomo(nn.Module):
     patch_size = PATCH_SIZE
 
-    def __init__(self, embed_dim: int, depth: int, num_heads: int, name: str = "big_fomo"):
+    def __init__(
+        self,
+        embed_dim: int,
+        depth: int,
+        num_heads: int,
+        name: str = "big_fomo",
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
+    ):
         super().__init__()
         self.name = name
         self.embed_dim = embed_dim
+        self.global_depth = resolve_depth(global_depth, depth)
+        self.dense_depth = resolve_depth(dense_depth, depth)
         # names match the checkpoint's `model.*` keys
         self.embed = PatchEmbed(PATCH_SIZE, 1, embed_dim)
         self.encoder_eva = Eva(
@@ -114,27 +133,38 @@ class BigFomo(nn.Module):
         ):
             patches = self.embed(volumes)
             tokens = rearrange(patches, "b c w h d -> b (h w d) c")
-            tokens, _ = self.encoder_eva(tokens)
-        tokens = tokens.float()
+            depths = (self.global_depth, self.dense_depth)
+            with capture_block_outputs(self.encoder_eva.blocks, depths) as block_outputs:
+                tokens, _ = self.encoder_eva(tokens)
+            features = {depth: self.encoder_eva.norm(x) for depth, x in block_outputs.items()}
+            features[len(self.encoder_eva.blocks)] = tokens
         width, height, depth = GRID_SIZE
-        grids = rearrange(tokens, "b (h w d) c -> b w h d c", w=width, h=height, d=depth)
+        pattern = "b (h w d) c -> b w h d c"
+        global_grids = rearrange(
+            features[self.global_depth].float(), pattern, w=width, h=height, d=depth
+        )
+        dense_grids = rearrange(
+            features[self.dense_depth].float(), pattern, w=width, h=height, d=depth
+        )
 
         outputs = []
-        for sample, grid in zip(samples, grids):
+        for sample, global_grid, dense_grid in zip(samples, global_grids, dense_grids):
             output = EmbeddingOutput(
-                global_embedding=grid.mean((0, 1, 2)),
+                global_embedding=global_grid.mean((0, 1, 2)),
                 dense_embedding=None,
                 dense_affine=None,
                 dense_mask=None,
             )
             if return_dense:
-                output["dense_embedding"] = grid
+                output["dense_embedding"] = dense_grid
                 output["dense_affine"] = sample["input_affine"]
             outputs.append(output)
         return outputs
 
 
-def load_big_fomo(size: str) -> BigFomo:
+def load_big_fomo(
+    size: str, global_depth: int | float | None = None, dense_depth: int | float | None = None
+) -> BigFomo:
     revision, embed_dim, depth, num_heads = SIZES[size]
     path = hf_hub_download(
         f"FOMO-MRI/BIG-FOMO-{size}", f"BIG-FOMO-{size}_FOMO3M.ckpt", revision=revision
@@ -145,29 +175,48 @@ def load_big_fomo(size: str) -> BigFomo:
         for key, value in state.items()
         if key.startswith(("model.embed.", "model.encoder_eva."))
     }
-    model = BigFomo(embed_dim, depth, num_heads, name=f"big_fomo_{size.lower()}")
+    model = BigFomo(
+        embed_dim,
+        depth,
+        num_heads,
+        name=f"big_fomo_{size.lower()}",
+        global_depth=global_depth,
+        dense_depth=dense_depth,
+    )
     model.load_state_dict(state)
     return model
 
 
 @register_model
-def big_fomo_b() -> BigFomo:
-    return load_big_fomo("B")
+def big_fomo_b(
+    global_depth: int | float | None = GLOBAL_DEPTHS["B"],
+    dense_depth: int | float | None = DENSE_DEPTHS["B"],
+) -> BigFomo:
+    return load_big_fomo("B", global_depth, dense_depth)
 
 
 @register_model
-def big_fomo_l() -> BigFomo:
-    return load_big_fomo("L")
+def big_fomo_l(
+    global_depth: int | float | None = GLOBAL_DEPTHS["L"],
+    dense_depth: int | float | None = DENSE_DEPTHS["L"],
+) -> BigFomo:
+    return load_big_fomo("L", global_depth, dense_depth)
 
 
 @register_model
-def big_fomo_h() -> BigFomo:
-    return load_big_fomo("H")
+def big_fomo_h(
+    global_depth: int | float | None = GLOBAL_DEPTHS["H"],
+    dense_depth: int | float | None = DENSE_DEPTHS["H"],
+) -> BigFomo:
+    return load_big_fomo("H", global_depth, dense_depth)
 
 
 @register_model
-def big_fomo_g() -> BigFomo:
-    return load_big_fomo("g")
+def big_fomo_g(
+    global_depth: int | float | None = GLOBAL_DEPTHS["g"],
+    dense_depth: int | float | None = DENSE_DEPTHS["g"],
+) -> BigFomo:
+    return load_big_fomo("g", global_depth, dense_depth)
 
 
 def resize_to_spacing(

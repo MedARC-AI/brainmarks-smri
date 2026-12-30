@@ -132,8 +132,18 @@ def test_forward_embeddings(model: OpenMindSimCLR):
     assert model.forward_embeddings(samples)[0]["dense_embedding"] is None
 
 
-def test_dense_stage(model: OpenMindSimCLR):
-    stage_model = OpenMindSimCLR(model.encoder, dense_stage=2)
+def test_global_depth(model: OpenMindSimCLR):
+    depth_model = OpenMindSimCLR(model.encoder, global_depth=0.5)
+    assert depth_model.embed_dim == 128
+    sample = model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample])[0]
+    with torch.inference_mode():
+        stages = model.encoder(sample["volume"][None, None])
+    torch.testing.assert_close(output["global_embedding"], stages[2][0].mean((1, 2, 3)))
+
+
+def test_dense_depth(model: OpenMindSimCLR):
+    stage_model = OpenMindSimCLR(model.encoder, dense_depth=3)
     assert stage_model.patch_size == (4, 4, 4)
     sample = model.transform({"image": make_head()})
     output = stage_model.forward_embeddings([sample], return_dense=True)[0]

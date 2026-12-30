@@ -36,7 +36,13 @@ from dinov3.models.vision_transformer import DinoVisionTransformer, vit_base
 from huggingface_hub import hf_hub_download
 from safetensors.torch import load_file
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import (
+    EmbeddingOutput,
+    ImageInput,
+    capture_block_outputs,
+    register_model,
+    resolve_depth,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +54,11 @@ N_SLICES = 128
 SLICE_SIZE = 224
 IMG_SIZE = (SLICE_SIZE, SLICE_SIZE, N_SLICES)
 PATCH_SIZE = (16, 16, 16)  # in-plane ViT patches, 16 slices pooled
+# feature depth in blocks, picked on open dev: 3/4 (BrainDINO), 7/12 (DINOv3)
+BRAINDINO_GLOBAL_DEPTH = 9
+BRAINDINO_DENSE_DEPTH = 9
+DINOV3_GLOBAL_DEPTH = 7
+DINOV3_DENSE_DEPTH = 7
 
 # timm's copy of Meta's DINOv3 ViT-B/16 (LVD-1689M), ungated. Meta's own HF repo is gated.
 DINOV3_REPO_ID = "timm/vit_base_patch16_dinov3.lvd1689m"
@@ -58,10 +69,18 @@ class BrainDINO(nn.Module):
     embed_dim = 768
     patch_size = PATCH_SIZE
 
-    def __init__(self, backbone: DinoVisionTransformer, name: str = "braindino"):
+    def __init__(
+        self,
+        backbone: DinoVisionTransformer,
+        name: str = "braindino",
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
+    ):
         super().__init__()
         self.name = name
         self.backbone = backbone
+        self.global_depth = resolve_depth(global_depth, len(backbone.blocks))
+        self.dense_depth = resolve_depth(dense_depth, len(backbone.blocks))
         self.requires_grad_(False)
         self.eval()
 
@@ -103,16 +122,29 @@ class BrainDINO(nn.Module):
         slices = volumes.reshape(batch_size * N_SLICES, 1, SLICE_SIZE, SLICE_SIZE)
         slices = slices.repeat(1, 3, 1, 1)  # grayscale to 3 channels, no ImageNet normalization
 
-        features = self.backbone.forward_features(slices)
-        cls_tokens = features["x_norm_clstoken"].reshape(batch_size, N_SLICES, self.embed_dim)
+        depths = (self.global_depth, self.dense_depth)
+        with capture_block_outputs(self.backbone.blocks, depths) as block_outputs:
+            final = self.backbone.forward_features(slices)
+        # blocks map a list of token tensors to a list; both checkpoints share one norm for all
+        # tokens, as forward_features applies it
+        cls_tokens = {}
+        patch_tokens = {}
+        for depth, (tokens,) in block_outputs.items():
+            tokens = self.backbone.norm(tokens)
+            cls_tokens[depth] = tokens[:, 0]
+            patch_tokens[depth] = tokens[:, self.backbone.n_storage_tokens + 1 :]
+        cls_tokens[len(self.backbone.blocks)] = final["x_norm_clstoken"]
+        patch_tokens[len(self.backbone.blocks)] = final["x_norm_patchtokens"]
+
+        global_cls = cls_tokens[self.global_depth].reshape(batch_size, N_SLICES, self.embed_dim)
         grid = SLICE_SIZE // PATCH_SIZE[0]
         n_slice_blocks = N_SLICES // PATCH_SIZE[2]
-        patch_tokens = features["x_norm_patchtokens"].reshape(
+        dense_patches = patch_tokens[self.dense_depth].reshape(
             batch_size, N_SLICES, grid, grid, self.embed_dim
         )
 
         outputs = []
-        for sample, sample_cls, sample_patches in zip(samples, cls_tokens, patch_tokens):
+        for sample, sample_cls, sample_patches in zip(samples, global_cls, dense_patches):
             output = EmbeddingOutput(
                 global_embedding=sample_cls.float().mean(0),
                 dense_embedding=None,
@@ -133,7 +165,11 @@ class BrainDINO(nn.Module):
 
 
 @register_model
-def braindino(checkpoint: str | Path | None = None) -> BrainDINO:
+def braindino(
+    checkpoint: str | Path | None = None,
+    global_depth: int | float | None = BRAINDINO_GLOBAL_DEPTH,
+    dense_depth: int | float | None = BRAINDINO_DENSE_DEPTH,
+) -> BrainDINO:
     """Load a DINOv3-style checkpoint (`teacher`, `model` or a bare state dict), as upstream
     SliceStudent does, but strictly. Downloaded from `BRAINDINO_CHECKPOINT_URL` into `CACHE_DIR`
     if not given."""
@@ -159,11 +195,15 @@ def braindino(checkpoint: str | Path | None = None) -> BrainDINO:
         if "ibot" not in key and "dino_head" not in key and not key.startswith("head.")
     }
     backbone.load_state_dict(state_dict, strict=True)
-    return BrainDINO(backbone)
+    return BrainDINO(backbone, global_depth=global_depth, dense_depth=dense_depth)
 
 
 @register_model
-def dinov3_vitb16(revision: str = DINOV3_REVISION) -> BrainDINO:
+def dinov3_vitb16(
+    revision: str = DINOV3_REVISION,
+    global_depth: int | float | None = DINOV3_GLOBAL_DEPTH,
+    dense_depth: int | float | None = DINOV3_DENSE_DEPTH,
+) -> BrainDINO:
     """Meta's DINOv3 ViT-B/16 in the official architecture, with weights from timm's copy.
 
     timm renames a few keys and drops what it doesn't use: the qkv biases (all zero in the
@@ -183,7 +223,9 @@ def dinov3_vitb16(revision: str = DINOV3_REVISION) -> BrainDINO:
         if key not in state_dict:
             state_dict[key] = torch.zeros_like(value) if key.endswith("qkv.bias") else value
     backbone.load_state_dict(state_dict, strict=True)
-    return BrainDINO(backbone, name="dinov3_vitb16")
+    return BrainDINO(
+        backbone, name="dinov3_vitb16", global_depth=global_depth, dense_depth=dense_depth
+    )
 
 
 def zscore_normalize(volume: np.ndarray) -> np.ndarray:

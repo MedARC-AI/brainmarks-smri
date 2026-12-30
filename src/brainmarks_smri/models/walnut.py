@@ -23,9 +23,16 @@ import torch.nn.functional as F
 from einops import reduce
 from huggingface_hub import hf_hub_download
 from smri_mae.model_mae import MaskedViT
+from smri_mae.modules import unpack_tokens
 from torch import Tensor
 
-from brainmarks_smri.models.base import EmbeddingOutput, ImageInput, register_model
+from brainmarks_smri.models.base import (
+    EmbeddingOutput,
+    ImageInput,
+    capture_block_outputs,
+    register_model,
+    resolve_depth,
+)
 
 REPO_ID = "medarc/walnut"
 REVISION = "c74b76b39c398df6a4c18977b8d7dba2dd630f6c"
@@ -33,6 +40,9 @@ CHECKPOINT = "checkpoints/walnut-v0-1/vitl/sub-52k/checkpoint-last.pth"
 IMG_SIZE = (208, 240, 208)
 PATCH_SIZE = (8, 8, 8)
 GRID_SIZE = (26, 30, 26)
+# feature depth in blocks, picked on open dev: 5/6
+GLOBAL_DEPTH = 20
+DENSE_DEPTH = 20
 
 # Model input voxel -> MNI mm: the 1 mm MNI152NLin2009cAsym grid (origin -96, -132, -78)
 # centred in IMG_SIZE, i.e. shifted by (7, 5, 7) voxels.
@@ -51,9 +61,17 @@ class Walnut(nn.Module):
     embed_dim = 1024
     patch_size = PATCH_SIZE
 
-    def __init__(self, encoder: MaskedViT, dense_pool: int = 1):
+    def __init__(
+        self,
+        encoder: MaskedViT,
+        dense_pool: int = 1,
+        global_depth: int | float | None = None,
+        dense_depth: int | float | None = None,
+    ):
         super().__init__()
         self.encoder = encoder
+        self.global_depth = resolve_depth(global_depth, len(encoder.blocks))
+        self.dense_depth = resolve_depth(dense_depth, len(encoder.blocks))
         # average dense tokens over dense_pool^3 blocks, for comparing at a coarser patch size
         self.dense_pool = dense_pool
         self.patch_size = tuple(size * dense_pool for size in PATCH_SIZE)
@@ -101,23 +119,33 @@ class Walnut(nn.Module):
             self.device.type, dtype=torch.bfloat16, enabled=self.device.type == "cuda"
         ):
             # patch_ids are the live patches in raster order, padded to the longest sample
-            _, _, tokens, _, patch_ids, token_mask = self.encoder(volumes, mask=masks)
-        tokens = tokens.float()  # (B, L, 1024)
+            depths = (self.global_depth, self.dense_depth)
+            with capture_block_outputs(self.encoder.blocks, depths) as block_outputs:
+                _, _, tokens, _, patch_ids, token_mask = self.encoder(volumes, mask=masks)
+            # block outputs are the valid tokens of all samples, CLS first, packed back to back
+            prefixed_mask = self.encoder.cat_token_mask(token_mask, len(samples))
+            features = {}
+            for depth, packed in block_outputs.items():
+                prefixed = unpack_tokens(self.encoder.norm(packed), prefixed_mask)
+                _, _, features[depth] = self.encoder.chunk_tokens(prefixed)
+            features[len(self.encoder.blocks)] = tokens
+        global_tokens = features[self.global_depth].float()  # (B, L, 1024)
+        dense_tokens = features[self.dense_depth].float()
 
         num_patches = int(np.prod(GRID_SIZE))
         outputs = []
-        for sample, sample_tokens, sample_ids, sample_valid in zip(
-            samples, tokens, patch_ids, token_mask
+        for sample, sample_global, sample_dense, sample_ids, sample_valid in zip(
+            samples, global_tokens, dense_tokens, patch_ids, token_mask
         ):
-            live_tokens = sample_tokens[sample_valid]
             output = EmbeddingOutput(
-                global_embedding=live_tokens.mean(0),
+                global_embedding=sample_global[sample_valid].mean(0),
                 dense_embedding=None,
                 dense_affine=None,
                 dense_mask=None,
             )
             if return_dense:
                 live_ids = sample_ids[sample_valid]
+                live_tokens = sample_dense[sample_valid]
                 dense = live_tokens.new_zeros(num_patches, self.embed_dim)
                 dense[live_ids] = live_tokens
                 dense_mask = torch.zeros(num_patches, dtype=torch.bool, device=self.device)
@@ -159,7 +187,13 @@ class Walnut(nn.Module):
 
 
 @register_model
-def walnut(checkpoint: str = CHECKPOINT, revision: str = REVISION, dense_pool: int = 1) -> Walnut:
+def walnut(
+    checkpoint: str = CHECKPOINT,
+    revision: str = REVISION,
+    dense_pool: int = 1,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
+) -> Walnut:
     """Load the encoder from the MAE checkpoint on the HF hub (public)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)
     state = torch.load(path, map_location="cpu", weights_only=True, mmap=True)["model"]
@@ -170,7 +204,9 @@ def walnut(checkpoint: str = CHECKPOINT, revision: str = REVISION, dense_pool: i
     }
     encoder = vit_large()
     encoder.load_state_dict(state)
-    return Walnut(encoder, dense_pool=dense_pool)
+    return Walnut(
+        encoder, dense_pool=dense_pool, global_depth=global_depth, dense_depth=dense_depth
+    )
 
 
 def vit_large(depth: int = 24) -> MaskedViT:

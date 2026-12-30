@@ -98,18 +98,31 @@ def test_forward_embeddings(model: AMAES):
     assert model.patch_size == (8, 8, 8)
     assert len(outputs) == 2
     for sample, output in zip(samples, outputs):
-        assert output["global_embedding"].shape == (320,)
+        assert output["global_embedding"].shape == (1120,)
         assert output["dense_embedding"].shape == (20, 20, 20, 256)
         assert output["dense_mask"] is None
         assert output["dense_affine"] is sample["input_affine"]
 
         stages = model.encoder(sample["volume"].float()[None, None])
-        torch.testing.assert_close(output["global_embedding"], stages[-1][0].mean((1, 2, 3)))
+        expected_global = torch.cat([stage[0].mean((1, 2, 3)) for stage in stages])
+        torch.testing.assert_close(output["global_embedding"], expected_global)
         torch.testing.assert_close(output["dense_embedding"], stages[3][0].permute(1, 2, 3, 0))
 
         alone = model.forward_embeddings([sample])[0]
         assert alone["dense_embedding"] is None
         torch.testing.assert_close(alone["global_embedding"], output["global_embedding"])
+
+
+def test_depths(model: AMAES):
+    depth_model = AMAES(model.encoder, global_depth=3, dense_depth=2)
+    assert depth_model.embed_dim == 128
+    assert depth_model.patch_size == (2, 2, 2)
+    sample = model.transform({"image": make_head()})
+    output = depth_model.forward_embeddings([sample], return_dense=True)[0]
+    with torch.inference_mode():
+        stages = model.encoder(sample["volume"][None, None])
+    torch.testing.assert_close(output["global_embedding"], stages[2][0].mean((1, 2, 3)))
+    torch.testing.assert_close(output["dense_embedding"], stages[1][0].permute(1, 2, 3, 0))
 
 
 def test_pretrained_keys():
