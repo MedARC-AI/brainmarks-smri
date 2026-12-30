@@ -9,6 +9,7 @@ from brainmarks_smri.models import create_model
 from brainmarks_smri.models.handcrafted import (
     DENSE_DIM,
     GRID_SIZE,
+    NUM_CLASSES,
     NUM_SCALARS,
     PATCH_SIZE,
     SMOOTHING_SIGMAS,
@@ -26,10 +27,10 @@ def model() -> Handcrafted:
 
 def test_template_support():
     model = create_model("handcrafted")
-    kept = [int(kept.sum()) for kept in model.kept_blocks]
-    # the MNI152 brain is ~1.8 l: 432 blocks of 16 mm and 56 of 32 mm
-    assert kept == [432, 56]
-    assert model.embed_dim == NUM_SCALARS + 4 * sum(kept)
+    kept = int(model.kept_blocks.sum())
+    # the MNI152 brain is ~1.8 l: 432 blocks of 16 mm
+    assert kept == 432
+    assert model.embed_dim == NUM_SCALARS + (NUM_CLASSES + 1) * kept
 
 
 def make_head(
@@ -118,8 +119,8 @@ def test_forward_embeddings(model: Handcrafted):
         assert output["dense_embedding"][~dense_mask].eq(0).all()
         assert torch.isfinite(output["dense_embedding"]).all()
 
-        # the first block features are 16 mm block means of the intensity map
-        blocks = sample["maps"][0].reshape(12, 8, 14, 8, 12, 8).mean((1, 3, 5))
+        # the first block features are 16 mm block means of the first class map
+        blocks = sample["maps"][1].reshape(12, 8, 14, 8, 12, 8).mean((1, 3, 5))
         torch.testing.assert_close(
             output["global_embedding"][NUM_SCALARS : NUM_SCALARS + blocks.numel()],
             blocks.flatten(),

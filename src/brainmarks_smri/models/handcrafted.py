@@ -2,9 +2,10 @@
 
 Images are affinely aligned to MNI space at 2 mm and normalized by the brain median intensity. A
 3-class Gaussian mixture on brain intensities gives soft tissue maps (CSF, GM, WM on a T1w), scaled
-by the affine's volume change so they measure tissue amount in the subject, as in VBM. Features are
-block means of intensity and tissue amount at a few scales, plus a few whole-brain statistics
-(global), and local statistics per 8 mm patch (dense).
+by the affine's volume change so they measure tissue amount in the subject, as in VBM. Global: a
+few whole-brain statistics, and tissue amount and intensity SD per 16 mm block. Dense: per 8 mm
+patch, local statistics and context of the maps, and its voxel values of intensity, a mirror
+difference, smoothed intensity, and soft intensity bins (a nonlinear intensity code for the probe).
 """
 
 import os
@@ -17,6 +18,7 @@ import platformdirs
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from einops import rearrange
 from nibabel.affines import apply_affine
 from scipy import ndimage
 from scipy.special import softmax
@@ -30,7 +32,7 @@ MNI_MASK_URL = "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/tpl-MN
 VOXEL_SIZE = 2.0
 GRID_SIZE = (96, 112, 96)
 PATCH_SIZE = (4, 4, 4)
-GLOBAL_BLOCK_SIZES = (8, 16)  # voxels: 16 and 32 mm
+BLOCK_SIZE = 8  # voxels: 16 mm
 SMOOTHING_SIGMAS = (2.0, 4.0, 8.0)  # voxels: 4, 8 and 16 mm
 HISTOGRAM_BINS = 32
 HISTOGRAM_MAX = 3.0  # in units of the brain median
@@ -38,6 +40,11 @@ GMM_BINS = 300
 NUM_CLASSES = 3
 INITIAL_QUANTILES = (0.1, 0.5, 0.9)
 NUM_MAPS = 1 + NUM_CLASSES  # intensity and the class maps
+# soft intensity bins, in units of the brain median
+BIN_CENTRES = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
+BIN_WIDTH = 0.25
+# per-voxel maps in the dense features: intensity, mirror difference, smoothed intensity, bins
+NUM_VOXEL_MAPS = 3 + len(BIN_CENTRES)
 
 # Model input voxel -> MNI mm: 2 mm grid centred on (0, -18, 18), which covers the MNI152 brain.
 MNI_INPUT_AFFINE = np.array(
@@ -50,7 +57,9 @@ MNI_INPUT_AFFINE = np.array(
 )
 
 NUM_SCALARS = 2 + 3 * NUM_CLASSES + NUM_CLASSES + HISTOGRAM_BINS
+PATCH_VOXELS = PATCH_SIZE[0] * PATCH_SIZE[1] * PATCH_SIZE[2]
 DENSE_DIM = NUM_MAPS + 1 + NUM_MAPS * len(SMOOTHING_SIGMAS) + 2 * NUM_MAPS + 3 + 3
+DENSE_DIM += NUM_VOXEL_MAPS * PATCH_VOXELS
 
 
 class Handcrafted(nn.Module):
@@ -61,13 +70,11 @@ class Handcrafted(nn.Module):
         """`support`: brain fraction of each voxel of the input grid, e.g. a template brain mask."""
         super().__init__()
         support = torch.as_tensor(support, dtype=torch.float32)[None, None]
-        # masks of valid blocks that contain brain data
-        kept_blocks = []
-        for block in GLOBAL_BLOCK_SIZES:
-            kept = F.avg_pool3d(support, block)[0, 0] >= 0.5
-            kept_blocks.append(nn.Parameter(kept, requires_grad=False))
-        self.kept_blocks = nn.ParameterList(kept_blocks)
-        self.embed_dim = NUM_SCALARS + NUM_MAPS * sum(int(kept.sum()) for kept in kept_blocks)
+        # blocks that are mostly inside the template brain
+        kept = F.avg_pool3d(support, BLOCK_SIZE)[0, 0] >= 0.5
+        self.kept_blocks = nn.Parameter(kept, requires_grad=False)
+        # per block: the class amounts and the intensity SD
+        self.embed_dim = NUM_SCALARS + (NUM_CLASSES + 1) * int(kept.sum())
         self.smoothing = nn.ModuleList(GaussianSmoothing(sigma) for sigma in SMOOTHING_SIGMAS)
         self.eval()
 
@@ -147,10 +154,15 @@ class Handcrafted(nn.Module):
         maps = torch.stack([sample["maps"] for sample in samples]).to(device)  # (B, 4, X, Y, Z)
         brain = torch.stack([sample["brain"] for sample in samples]).to(device)[:, None].float()
 
-        global_features = [torch.stack([sample["scalars"] for sample in samples]).to(device)]
-        for block, kept in zip(GLOBAL_BLOCK_SIZES, self.kept_blocks):
-            global_features.append(F.avg_pool3d(maps, block)[:, :, kept].flatten(1))
-        global_features = torch.cat(global_features, dim=1)
+        scalars = torch.stack([sample["scalars"] for sample in samples]).to(device)
+        # intensity SD within the brain part of each block
+        intensity = maps[:, :1]
+        block_brain = F.avg_pool3d(brain, BLOCK_SIZE).clamp_min(1e-3)
+        block_mean = F.avg_pool3d(intensity, BLOCK_SIZE) / block_brain
+        block_square = F.avg_pool3d(intensity**2, BLOCK_SIZE) / block_brain
+        block_std = (block_square - block_mean**2).clamp_min(0).sqrt() * (block_brain > 0.05)
+        blocks = torch.cat([F.avg_pool3d(maps[:, 1:], BLOCK_SIZE), block_std], dim=1)
+        global_features = torch.cat([scalars, blocks[:, :, self.kept_blocks].flatten(1)], dim=1)
 
         outputs = []
         for index, sample in enumerate(samples):
@@ -199,8 +211,31 @@ class Handcrafted(nn.Module):
         position = torch.stack(torch.meshgrid(*axes, indexing="ij"))
         position = position.expand(maps.shape[0], -1, -1, -1, -1)
 
+        # voxel values inside each patch, so the probe can place boundaries within it; the soft
+        # bins let a linear probe pick out intensity ranges
+        intensity = maps[:, :1]
+        centres = torch.tensor(BIN_CENTRES, device=maps.device).view(1, -1, 1, 1, 1)
+        bins = torch.exp(-0.5 * ((intensity - centres) / BIN_WIDTH) ** 2) * brain
+        voxel_maps = [intensity, intensity - intensity.flip(2), self.smoothing[0](intensity), bins]
+        voxels = rearrange(
+            torch.cat(voxel_maps, dim=1),
+            "b c (x i) (y j) (z k) -> b (c i j k) x y z",
+            i=patch,
+            j=patch,
+            k=patch,
+        )
+
         features = torch.cat(
-            [mean, intensity_std, *smoothed, *asymmetry, brain_fraction, *brain_smoothed, position],
+            [
+                mean,
+                intensity_std,
+                *smoothed,
+                *asymmetry,
+                brain_fraction,
+                *brain_smoothed,
+                position,
+                voxels,
+            ],
             dim=1,
         )
         return features, brain_fraction
