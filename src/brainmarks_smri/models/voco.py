@@ -7,9 +7,11 @@ range. (VoCo's own MRI fine-tuning z-scores nonzero voxels instead.) The 128^3 i
 centred on the brain mask centroid, else on the `data > data.mean()` centroid. Resampling is
 trilinear, in one step from the stored image. `mni_affine` is ignored.
 
-The global embedding is upstream's VoCo head input: the mean over space of encoder1/2/3/4/10,
-concatenated (1152-d). Dense features come from one of these five maps (`dense_depth`), by
-default encoder4 (192 ch, stride 8, 12 mm patches).
+The global embedding is the mean over space of encoder4 (192-d, `global_depth=4`). Upstream's
+VoCo head input concatenates the means of encoder1/2/3/4/10 (1152-d, `global_depth=None`), but
+encoder10 (a 4^3 grid here) transfers poorly to MRI and drags the concat down. Dense features
+come from one of these five maps (`dense_depth`), by default encoder4 (192 ch, stride 8, 12 mm
+patches).
 
 Upstream pins monai==1.3.0. MONAI 1.5 changed the 3D slice order of the legacy `PatchMerging`
 used by SwinUNETR, so we restore the old order to match the pretrained weights.
@@ -118,7 +120,7 @@ class VoCo(nn.Module):
     def __init__(
         self,
         encoder: VoCoEncoder,
-        global_depth: int | float | None = None,
+        global_depth: int | float | None = 4,
         dense_depth: int | float | None = 4,
     ):
         super().__init__()
@@ -208,7 +210,7 @@ class VoCo(nn.Module):
 def voco(
     checkpoint: str = CHECKPOINT,
     revision: str = REVISION,
-    global_depth: int | float | None = None,
+    global_depth: int | float | None = 4,
     dense_depth: int | float | None = 4,
 ) -> VoCo:
     """Load the encoder from the VoCo SSL checkpoint on the HF hub (public, Apache-2.0)."""
