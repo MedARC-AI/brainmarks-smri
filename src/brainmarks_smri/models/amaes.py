@@ -36,6 +36,9 @@ IMG_SIZE = (160, 160, 160)
 SPACING = 1.0
 STAGE_CHANNELS = (32, 64, 128, 256, 320, 320)
 STAGE_STRIDES = (1, 2, 4, 8, 16, 32)
+# global: None, the concat of all stage means; dense: stage 4 (stride 8). Picked on open dev.
+GLOBAL_DEPTH = None
+DENSE_DEPTH = 4
 
 
 def resenc_b_encoder(n_blocks_per_stage: tuple[int, ...] = (1, 3, 4, 6, 6, 6)) -> ResidualEncoder:
@@ -64,8 +67,8 @@ class AMAES(nn.Module):
     def __init__(
         self,
         encoder: ResidualEncoder,
-        global_depth: int | float | None = None,
-        dense_depth: int | float | None = 4,
+        global_depth: int | float | None = GLOBAL_DEPTH,
+        dense_depth: int | float | None = DENSE_DEPTH,
     ):
         super().__init__()
         self.encoder = encoder
@@ -168,8 +171,8 @@ class AMAES(nn.Module):
 def amaes(
     checkpoint: str = CHECKPOINT,
     revision: str = REVISION,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = 4,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> AMAES:
     """Load the encoder from the Lightning checkpoint on the HF hub (public)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)

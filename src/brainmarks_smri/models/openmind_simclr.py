@@ -32,6 +32,9 @@ IMG_SIZE = (160, 160, 160)
 SPACING = 1.0
 STAGE_CHANNELS = (32, 64, 128, 256, 320, 320)
 STAGE_STRIDES = (1, 2, 4, 8, 16, 32)
+# global: None, the concat of all stage means; dense: stage 4 (stride 8). Picked on open dev.
+GLOBAL_DEPTH = None
+DENSE_DEPTH = 4
 
 
 def resenc_l_encoder(n_blocks_per_stage: tuple[int, ...] = (1, 3, 4, 6, 6, 6)) -> ResidualEncoder:
@@ -60,8 +63,8 @@ class OpenMindSimCLR(nn.Module):
     def __init__(
         self,
         encoder: ResidualEncoder,
-        global_depth: int | float | None = None,
-        dense_depth: int | float | None = 4,
+        global_depth: int | float | None = GLOBAL_DEPTH,
+        dense_depth: int | float | None = DENSE_DEPTH,
     ):
         super().__init__()
         self.encoder = encoder
@@ -172,8 +175,8 @@ class OpenMindSimCLR(nn.Module):
 def openmind_simclr(
     checkpoint: str = CHECKPOINT,
     revision: str = REVISION,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = 4,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> OpenMindSimCLR:
     """Load the encoder from the nnssl checkpoint on the HF hub (public); drop the SimCLR head."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)

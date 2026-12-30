@@ -43,6 +43,9 @@ PATCH_SIZE = (8, 8, 8)
 EMBED_DIM = 1056
 DEPTH = 40
 NUM_HEADS = 16
+# feature depth in blocks, picked on open dev: 5/6
+GLOBAL_DEPTH = 33
+DENSE_DEPTH = 33
 
 
 class RotaryEmbeddingCat3D(RotaryEmbeddingCat):
@@ -181,8 +184,8 @@ def nnfoundation_vit(
     checkpoint: str = CHECKPOINT,
     revision: str = REVISION,
     max_batch_size: int = 8,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> NNFoundationViT:
     """Load the MAE encoder from the HF hub (public)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)

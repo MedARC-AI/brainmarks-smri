@@ -54,6 +54,11 @@ N_SLICES = 128
 SLICE_SIZE = 224
 IMG_SIZE = (SLICE_SIZE, SLICE_SIZE, N_SLICES)
 PATCH_SIZE = (16, 16, 16)  # in-plane ViT patches, 16 slices pooled
+# feature depth in blocks, picked on open dev: 3/4 (BrainDINO), 7/12 (DINOv3)
+BRAINDINO_GLOBAL_DEPTH = 9
+BRAINDINO_DENSE_DEPTH = 9
+DINOV3_GLOBAL_DEPTH = 7
+DINOV3_DENSE_DEPTH = 7
 
 # timm's copy of Meta's DINOv3 ViT-B/16 (LVD-1689M), ungated. Meta's own HF repo is gated.
 DINOV3_REPO_ID = "timm/vit_base_patch16_dinov3.lvd1689m"
@@ -162,8 +167,8 @@ class BrainDINO(nn.Module):
 @register_model
 def braindino(
     checkpoint: str | Path | None = None,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = BRAINDINO_GLOBAL_DEPTH,
+    dense_depth: int | float | None = BRAINDINO_DENSE_DEPTH,
 ) -> BrainDINO:
     """Load a DINOv3-style checkpoint (`teacher`, `model` or a bare state dict), as upstream
     SliceStudent does, but strictly. Downloaded from `BRAINDINO_CHECKPOINT_URL` into `CACHE_DIR`
@@ -196,8 +201,8 @@ def braindino(
 @register_model
 def dinov3_vitb16(
     revision: str = DINOV3_REVISION,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = DINOV3_GLOBAL_DEPTH,
+    dense_depth: int | float | None = DINOV3_DENSE_DEPTH,
 ) -> BrainDINO:
     """Meta's DINOv3 ViT-B/16 in the official architecture, with weights from timm's copy.
 

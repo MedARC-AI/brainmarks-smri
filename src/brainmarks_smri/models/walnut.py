@@ -40,6 +40,9 @@ CHECKPOINT = "checkpoints/walnut-v0-1/vitl/sub-52k/checkpoint-last.pth"
 IMG_SIZE = (208, 240, 208)
 PATCH_SIZE = (8, 8, 8)
 GRID_SIZE = (26, 30, 26)
+# feature depth in blocks, picked on open dev: 5/6
+GLOBAL_DEPTH = 20
+DENSE_DEPTH = 20
 
 # Model input voxel -> MNI mm: the 1 mm MNI152NLin2009cAsym grid (origin -96, -132, -78)
 # centred in IMG_SIZE, i.e. shifted by (7, 5, 7) voxels.
@@ -188,8 +191,8 @@ def walnut(
     checkpoint: str = CHECKPOINT,
     revision: str = REVISION,
     dense_pool: int = 1,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> Walnut:
     """Load the encoder from the MAE checkpoint on the HF hub (public)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)

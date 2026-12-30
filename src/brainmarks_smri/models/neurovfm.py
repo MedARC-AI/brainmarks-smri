@@ -33,6 +33,9 @@ from brainmarks_smri.models.base import (
 REPO_ID = "mlinslab/neurovfm-encoder"
 REVISION = "d5194fc70a162185f8ef062e362bd522a35312a9"
 PATCH_SIZE = (4, 16, 16)
+# feature depth in blocks, picked on open dev: the last block
+GLOBAL_DEPTH = 12
+DENSE_DEPTH = 12
 
 # `transpose_to_dhw` moves the 4 mm axis to the front of SimpleITK's (z, y, x) array. These
 # are the SimpleITK (x, y, z) index axes behind the resulting (D, H, W) axes, per `view`.
@@ -161,8 +164,8 @@ class NeuroVFM(nn.Module):
 def neurovfm(
     checkpoint: str | Path = REPO_ID,
     revision: str = REVISION,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> NeuroVFM:
     """Load with upstream `load_encoder`, from a local dir or an HF repo (gated; `HF_TOKEN`)."""
     if not Path(checkpoint).is_dir():

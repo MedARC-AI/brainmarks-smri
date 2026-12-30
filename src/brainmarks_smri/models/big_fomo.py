@@ -8,8 +8,8 @@ consistency with other models, and centre the crop on the brain-mask centroid. A
 ~99% of the brain (93% worst over 420 masks; it clips the frontal and occipital poles of long
 heads).
 
-Global: mean of the last block's tokens after the final norm, as asparagus' linear probe. The
-paper's attentive probe reads blocks 16-19 (L) instead. Dense: the same tokens on the 20^3 grid.
+Global: mean of one block's tokens after the final norm (asparagus' linear probe reads the last
+block; the paper's attentive probe, blocks 16-19 of L). Dense: the same tokens on the 20^3 grid.
 
 The encoder is asparagus `primus_mae`'s, built from `dynamic_network_architectures` (same Eva and
 PatchEmbed). Asparagus flattens tokens in (h w d) order, not DNA's (w h d).
@@ -49,6 +49,9 @@ SIZES = {
     "H": ("85fca0b311ecfb48b6ed79f9ba8c8d74491f807c", 1248, 32, 16),
     "g": ("e8462114fbb00f05223056630f4d6e683d95d521", 1584, 32, 24),
 }
+# feature depth in blocks per size, picked on open dev: 11/12 (B), 5/6 (L), 3/4 (H, g)
+GLOBAL_DEPTHS = {"B": 11, "L": 20, "H": 24, "g": 24}
+DENSE_DEPTHS = {"B": 11, "L": 20, "H": 24, "g": 24}
 
 
 class RotaryEmbeddingCat3D(RotaryEmbeddingCat):
@@ -186,28 +189,32 @@ def load_big_fomo(
 
 @register_model
 def big_fomo_b(
-    global_depth: int | float | None = None, dense_depth: int | float | None = None
+    global_depth: int | float | None = GLOBAL_DEPTHS["B"],
+    dense_depth: int | float | None = DENSE_DEPTHS["B"],
 ) -> BigFomo:
     return load_big_fomo("B", global_depth, dense_depth)
 
 
 @register_model
 def big_fomo_l(
-    global_depth: int | float | None = None, dense_depth: int | float | None = None
+    global_depth: int | float | None = GLOBAL_DEPTHS["L"],
+    dense_depth: int | float | None = DENSE_DEPTHS["L"],
 ) -> BigFomo:
     return load_big_fomo("L", global_depth, dense_depth)
 
 
 @register_model
 def big_fomo_h(
-    global_depth: int | float | None = None, dense_depth: int | float | None = None
+    global_depth: int | float | None = GLOBAL_DEPTHS["H"],
+    dense_depth: int | float | None = DENSE_DEPTHS["H"],
 ) -> BigFomo:
     return load_big_fomo("H", global_depth, dense_depth)
 
 
 @register_model
 def big_fomo_g(
-    global_depth: int | float | None = None, dense_depth: int | float | None = None
+    global_depth: int | float | None = GLOBAL_DEPTHS["g"],
+    dense_depth: int | float | None = DENSE_DEPTHS["g"],
 ) -> BigFomo:
     return load_big_fomo("g", global_depth, dense_depth)
 

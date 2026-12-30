@@ -34,6 +34,9 @@ REPO_ID = "NYUMedML/Neuro-JEPA"
 REVISION = "f55b154091aa7ac5ca23632918e216cd92d9f2cb"
 IMG_SIZE = (96, 108, 96)
 PATCH_SIZE = (12, 12, 12)
+# feature depth in blocks, picked on open dev: 3/4
+GLOBAL_DEPTH = 9
+DENSE_DEPTH = 9
 
 # FSL's MNI152 1 mm grid (182x218x182), in RAS voxel order
 MNI_SHAPE = (182, 218, 182)
@@ -161,8 +164,8 @@ class NeuroJEPA(nn.Module):
 def neurojepa(
     checkpoint: str | Path = REPO_ID,
     revision: str = REVISION,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> NeuroJEPA:
     """Load with upstream `load_backbone_from_hf`, from an HF repo (gated; `HF_TOKEN`) or a local
     dir with `config.json`."""

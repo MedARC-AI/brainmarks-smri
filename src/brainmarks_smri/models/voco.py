@@ -42,6 +42,9 @@ FEATURE_SIZE = 48
 # encoder1, encoder2, encoder3, encoder4, encoder10
 STAGE_CHANNELS = (48, 48, 96, 192, 768)
 STAGE_STRIDES = (1, 2, 4, 8, 32)
+# global and dense: encoder4 (stride 8). Picked on open dev.
+GLOBAL_DEPTH = 4
+DENSE_DEPTH = 4
 INTENSITY_PERCENTILES = (0.5, 99.5)
 
 
@@ -120,8 +123,8 @@ class VoCo(nn.Module):
     def __init__(
         self,
         encoder: VoCoEncoder,
-        global_depth: int | float | None = 4,
-        dense_depth: int | float | None = 4,
+        global_depth: int | float | None = GLOBAL_DEPTH,
+        dense_depth: int | float | None = DENSE_DEPTH,
     ):
         super().__init__()
         self.encoder = encoder
@@ -210,8 +213,8 @@ class VoCo(nn.Module):
 def voco(
     checkpoint: str = CHECKPOINT,
     revision: str = REVISION,
-    global_depth: int | float | None = 4,
-    dense_depth: int | float | None = 4,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> VoCo:
     """Load the encoder from the VoCo SSL checkpoint on the HF hub (public, Apache-2.0)."""
     path = hf_hub_download(REPO_ID, checkpoint, revision=revision)

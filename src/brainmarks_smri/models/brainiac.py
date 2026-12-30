@@ -42,6 +42,9 @@ IMG_SIZE = (96, 96, 96)
 
 logger = logging.getLogger(__name__)
 PATCH_SIZE = (16, 16, 16)
+# feature depth in blocks, picked on open dev: 5/12
+GLOBAL_DEPTH = 5
+DENSE_DEPTH = 5
 
 # Header of upstream src/preprocessing/atlases/temp_head.nii.gz (1 mm, LAS)
 TEMPLATE_SHAPE = (170, 206, 162)
@@ -159,8 +162,8 @@ class BrainIAC(nn.Module):
 @register_model
 def brainiac(
     checkpoint: str | Path | None = None,
-    global_depth: int | float | None = None,
-    dense_depth: int | float | None = None,
+    global_depth: int | float | None = GLOBAL_DEPTH,
+    dense_depth: int | float | None = DENSE_DEPTH,
 ) -> BrainIAC:
     """Load the upstream `BrainIAC.ckpt` (Lightning checkpoint). Downloaded from their Dropbox
     into `CACHE_DIR` if not given."""
