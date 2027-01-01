@@ -47,6 +47,7 @@ walnut = [
 ]
 amaes = ["dynamic-network-architectures==0.4.4"]
 openmind_simclr = ["dynamic-network-architectures==0.4.4"]
+nnfoundation_cnn = ["dynamic-network-architectures==0.4.4"]
 nnfoundation_vit = ["dynamic-network-architectures==0.4.4", "timm"]
 big_fomo = ["dynamic-network-architectures==0.4.4", "timm"]
 voco = ["monai>=1.5"]  # VoCo needs the `downsample` class argument of SwinTransformer
