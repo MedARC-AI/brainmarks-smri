@@ -18,6 +18,7 @@ for _module in (
     "handcrafted",
     "neurojepa",
     "neurovfm",
+    "nnfoundation_cnn",
     "nnfoundation_vit",
     "openmind_simclr",
     "voco",
